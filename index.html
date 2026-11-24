@@ -1,5 +1,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d0c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Бронислав">
 <title>Побег от Бронислава</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,6 +111,9 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 #mbubble{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);background:#cfe8c0;color:#13200c;font-weight:800;font-size:15px;padding:7px 12px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .2s}
 #mbubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#cfe8c0}
 #mbubble.on{opacity:1}
+#wbubble{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-100%);background:#ffc6e0;color:#3a0f22;font-weight:800;font-size:15px;padding:7px 12px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .2s}
+#wbubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#ffc6e0}
+#wbubble.on{opacity:1}
 #lockHint{left:50%;top:58%;transform:translateX(-50%);font-size:14px;color:var(--chalk);padding:7px 14px}
 
 /* inside a wardrobe: dark doors with a crack in the middle */
@@ -134,6 +143,22 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 .eyebrow .rec{color:var(--rec)}
 h1{margin:0;font-family:var(--display);font-weight:400;line-height:.92;font-size:clamp(42px,10.5vw,88px);text-wrap:balance;text-shadow:0 4px 0 rgba(0,0,0,.6)}
 h1 .name{display:block;color:var(--lamp);font-size:.8em}
+/* intro: 3 s of the game's title, 3 s of who made it, then it fades into the menu. It runs on its own CSS clock
+   while the world is being built; a click, a tap or a key skips it */
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--night);animation:introOut .5s ease-in 6s forwards}
+#intro .slide{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,26px);text-align:center;opacity:0}
+#introTitle{animation:introSlide 3s ease both}
+#introMade{animation:introSlide 3s ease 3s both}
+@keyframes introSlide{0%{opacity:0;transform:scale(.96)}15%,85%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+.intro-mark{width:clamp(84px,18vw,128px);height:auto}
+.intro-h{margin:0;font-family:var(--display);line-height:.92;font-size:clamp(44px,11vw,96px);text-wrap:balance;text-shadow:0 4px 0 rgba(0,0,0,.6)}
+.intro-h span{display:block;color:var(--lamp);font-size:.8em}
+.intro-credit{display:flex;align-items:center;gap:16px;text-align:left}
+.intro-credit svg{flex:none;width:clamp(56px,12vw,80px);height:auto}
+.intro-credit p{margin:0;font-size:clamp(20px,4.6vw,34px);line-height:1.15}
+.intro-credit b{font-family:var(--display);font-weight:400;color:var(--lamp)}
+.intro-credit .claude{font-family:Georgia,"Times New Roman",serif;color:#d97757}
 h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(38px,9.5vw,68px);line-height:.95;text-wrap:balance}
 h2.bad{color:var(--alarm)}
 h2.good{color:var(--safe)}
@@ -214,6 +239,52 @@ h2.good{color:var(--safe)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+<div id="intro" aria-label="Заставка">
+  <div class="slide" id="introTitle">
+    <svg class="intro-mark" viewBox="0 0 128 128" aria-hidden="true">
+      <circle cx="64" cy="64" r="58" fill="#ff6a00"/><circle cx="64" cy="64" r="58" fill="none" stroke="#111" stroke-width="4" opacity=".35"/>
+      <text x="64" y="88" text-anchor="middle" font-family="Russo One, Arial Black, sans-serif" font-size="70" fill="#111">Б</text>
+      <circle cx="104" cy="22" r="11" fill="#ff2d4f" stroke="#0d0c12" stroke-width="4"/>
+    </svg>
+    <div class="intro-h" role="heading" aria-level="1">Побег от <span>Бронислава</span></div>
+  </div>
+  <div class="slide" id="introMade">
+    <div class="intro-credit">
+      <!-- B Games: a big B on a blue rounded square -->
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="bgamesFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a9bff"/><stop offset="1" stop-color="#1c3aa8"/></linearGradient></defs>
+        <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#bgamesFill)"/>
+        <text x="32" y="46" text-anchor="middle" font-family="Russo One, Arial Black, sans-serif" font-size="40" fill="#fff">B</text>
+        <circle cx="50" cy="14" r="3.2" fill="#fff"/><circle cx="50" cy="50" r="3.2" fill="#fff" opacity=".7"/>
+      </svg>
+      <p>Made by <b>B Games</b></p>
+    </div>
+    <div class="intro-credit">
+      <!-- Claude: a coral starburst -->
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#d97757" stroke-width="5.5" stroke-linecap="round" transform="translate(32 32)">
+        <path d="M0-7V-28"/><path d="M0-7V-22" transform="rotate(30)"/><path d="M0-7V-28" transform="rotate(60)"/><path d="M0-7V-22" transform="rotate(90)"/>
+        <path d="M0-7V-28" transform="rotate(120)"/><path d="M0-7V-22" transform="rotate(150)"/><path d="M0-7V-28" transform="rotate(180)"/><path d="M0-7V-22" transform="rotate(210)"/>
+        <path d="M0-7V-28" transform="rotate(240)"/><path d="M0-7V-22" transform="rotate(270)"/><path d="M0-7V-28" transform="rotate(300)"/><path d="M0-7V-22" transform="rotate(330)"/>
+      </g></svg>
+      <p>And <span class="claude">Claude</span> by Anthropic</p>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const el = document.getElementById('intro');
+  const done = () => { el.remove(); for (const t of ['pointerdown', 'keydown']) removeEventListener(t, skip, true); };
+  const eat = e => { e.preventDefault(); e.stopPropagation(); };
+  // skipping eats that press, and the click or key-up that ends it, so it cannot also press a menu button underneath
+  const skip = e => {
+    eat(e); done();
+    const tail = e.type === 'keydown' ? 'keyup' : 'click';
+    addEventListener(tail, eat, { capture:true, once:true }); setTimeout(() => removeEventListener(tail, eat, true), 600);
+  };
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, skip, true);
+  el.addEventListener('animationend', e => { if (e.animationName === 'introOut') done(); });
+})();
+</script>
 <div id="game"><canvas id="view" tabindex="-1"></canvas></div>
 <div id="closet" hidden><div class="door"></div><div class="gap"></div><div class="door"></div></div>
 <div id="vignette"></div>
@@ -223,6 +294,7 @@ h2.good{color:var(--safe)}
 <div id="flash"></div>
 <div id="bubble"></div>
 <div id="mbubble"></div>
+<div id="wbubble"></div>
 
 <div class="hud" id="hudTL" hidden>
   <div class="goal plate" id="goal"><span class="label">Задача</span><b id="goalText">Найди ключ от входной двери</b></div>
@@ -255,7 +327,7 @@ h2.good{color:var(--safe)}
 
 <section class="screen" id="startScreen">
   <div class="card">
-    <div class="eyebrow"><span class="rec">● REC</span> · деревня, частный дом, день</div>
+    <div class="eyebrow"><span class="rec">● REC</span> · деревня, частный дом, <span id="timeTag">день</span></div>
     <h1>Побег от <span class="name">Бронислава</span></h1>
     <p class="lede">Бронислав — блогер. Он запер тебя у себя дома, чтобы снять ролик.</p>
     <div class="diff" id="diff" role="group" aria-label="Режим">
@@ -266,7 +338,8 @@ h2.good{color:var(--safe)}
     <div class="row">
       <button class="go" id="goBtn" type="button">НАЧАТЬ ПОБЕГ</button>
       <button class="ghost" id="joyBtn" type="button" aria-pressed="true">Джойстик: вкл</button>
-      <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/19</span></button>
+      <button class="ghost" id="timeBtn" type="button" aria-pressed="false">Время: день</button>
+      <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/20</span></button>
       <button class="ghost" id="adminBtn" type="button" hidden>Админ-панель</button>
     </div>
   </div>
@@ -274,7 +347,7 @@ h2.good{color:var(--safe)}
 
 <section class="screen" id="endingsScreen" hidden>
   <div class="card">
-    <div class="eyebrow">Открыто <span id="endingsOpened">0 из 19</span></div>
+    <div class="eyebrow">Открыто <span id="endingsOpened">0 из 20</span></div>
     <h2>Концовки</h2>
     <ol class="endings" id="endingsList"></ol>
     <div class="admin-gate" id="adminGate"></div>
@@ -395,6 +468,8 @@ const TASKS = {
                say:['Хромакей, пацаны! Тут будет космос.','Камера, мотор!','Зацените реквизит. Всё для контента.'] },
   door:      { doing:'проверяет входную дверь',   going:'идёт в сени',        spot:[1.3, 9.0],  a:-Math.PI/2, pose:'stand',   dur:[4, 6],   w:.8,
                say:['Заперто. Всё чётко.','Никто не выйдет, пока ролик не снят.'] },
+  dishes:    { doing:'моет посуду с женой',       going:'идёт мыть посуду',   spot:[5.15, 10.85], a:0, pose:'wash', dur:[10, 14], w:0,
+               say:['Тарелка раз, тарелка два… Пацаны, это тоже контент.','Зай, я всё помыл! Почти.','Кто ел спагетти руками?!'] },
 };
 const INV_DEFS = {
   door:  { name:'Ключ от входной двери', short:'Дверь',    icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="6.5" fill="none" stroke="#ffcc33" stroke-width="3.2"/><path d="M16 16h13M24 16v5M28 16v4" stroke="#ffcc33" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>' },
@@ -436,6 +511,7 @@ const ENDINGS = [
   { id:17, name:'Бронислава забрала скорая', good:true, hint:'Возьми тряпку с края ванны, намочи её и положи у двери в студию Бронислава, где стоит его компьютер.', how:'Бронислав поскользнулся на мокрой тряпке, и его забрала скорая помощь.', text:'Пока его несли на носилках, он снимал всё на телефон и просил ставить лайки. Про тебя все забыли, и ты спокойно ушёл из дома.', quote:'Пацаны, я в порядке! Это был постановочный трюк! Ай, спина!' },
   { id:18, name:'Бронислава забрала полиция', good:true, hint:'Найди у крыльца пистолет, положи его под дверь студии Бронислава и попадись ему на глаза в коридоре.', how:'Бронислав нашёл под дверью пистолет, начал палить в потолок, и за ним приехала полиция.', text:'Полицейский долго объяснял ему, что потолок не подписчик, а потом Бронислава унесли в машину. Пока все смотрели на мигалки, ты спокойно ушёл.', quote:'Начальник, это реквизит для ролика! Пацаны, лайк и адвоката!' },
   { id:19, name:'Дом Бронислава в радиации', good:true, hint:'Не ешь суп на кухонном столе. Добавь в него грушу из холодильника и энергетик со стола Бронислава.', how:'Ты добавил в суп грушу и энергетик, а Бронислав его съел и потерял сознание.', text:'Суп фонил на всю деревню. Приехали люди в костюмах химзащиты, оцепили дом и унесли Бронислава на носилках, а тебя вывели первым.', quote:'Пацаны… суп… был… огонь…' },
+  { id:20, name:'Жена тебя поймала', good:false, hint:'Попадись на глаза жене Бронислава, когда у тебя кончатся попытки.', how:'Жена Бронислава поймала тебя, и попытки кончились.', text:'Она завернула тебя в розовый плед, усадила на свою мягкую кровать и заставила смотреть «Брониславика» на iTUBE. Все триста выпусков подряд.', quote:'Сиди тихо и ставь лайки. Брониславик старался!' },
 ];
 const maxCatches = () => DIFF[difficulty].lives;
 const WALK_PHRASES = ['Так, чё там дальше по плану…','Подписчики ждут. Погнали.','Ща будет контент.'];
@@ -666,6 +742,17 @@ const skyTex = canvasTex(2, 512, (g, w, h) => {
   gr.addColorStop(0, '#2f6fd0'); gr.addColorStop(.3, '#5d94e0'); gr.addColorStop(.46, '#a9cdf0'); gr.addColorStop(.5, '#d6e6f2'); gr.addColorStop(.53, '#9aa88a'); gr.addColorStop(1, '#6d7a5a');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
+const nightSkyTex = canvasTex(2, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#03050c'); gr.addColorStop(.3, '#0a1128'); gr.addColorStop(.46, '#18244a'); gr.addColorStop(.5, '#2a3658'); gr.addColorStop(.53, '#151a14'); gr.addColorStop(1, '#0e100c');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const moonTex = canvasTex(128, 128, (g, w, h) => {
+  const gr = g.createRadialGradient(64, 64, 40, 64, 64, 64); gr.addColorStop(0, 'rgba(240,240,255,.35)'); gr.addColorStop(1, 'rgba(240,240,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#eef0e6'; g.beginPath(); g.arc(64, 64, 40, 0, 7); g.fill();
+  g.fillStyle = 'rgba(150,155,150,.35)'; for (const [x, y, r] of [[52, 52, 9], [76, 70, 7], [60, 80, 5], [80, 48, 4]]){ g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+});
 const cloudTex = canvasTex(256, 128, (g, w, h) => {
   for (let i = 0; i < 26; i++){
     const x = rand(40, w - 40), y = rand(50, h - 30), r = rand(16, 40);
@@ -703,11 +790,48 @@ const crtTex = canvasTex(256, 192, (g, w, h) => {
   g.fillStyle = '#c7a35a'; g.fillRect(150, 110, 70, 60); g.fillStyle = '#e8c9a8'; g.beginPath(); g.arc(185, 95, 20, 0, 7); g.fill();
   for (let y = 0; y < h; y += 3){ g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y, w, 1); }
 });
+// розовые обои с куколками: soft stripes, a little doll in every other band
+const dollPaperTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#f9c3da'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fbd5e6'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 26, h);
+  const doll = (x, y, dress, hair) => {
+    g.fillStyle = dress; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 13, y + 20); g.lineTo(x - 13, y + 20); g.closePath(); g.fill();
+    g.strokeStyle = '#f2c4a8'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x - 11, y + 9); g.moveTo(x + 4, y); g.lineTo(x + 11, y + 9); g.moveTo(x - 4, y + 20); g.lineTo(x - 4, y + 28); g.moveTo(x + 4, y + 20); g.lineTo(x + 4, y + 28); g.stroke();
+    g.fillStyle = hair; g.beginPath(); g.arc(x, y - 13, 10, 0, 7); g.fill(); g.fillRect(x - 10, y - 13, 20, 14);
+    g.fillStyle = '#f2c4a8'; g.beginPath(); g.arc(x, y - 12, 7, 0, 7); g.fill();
+    g.fillStyle = '#ff4f9a'; g.beginPath(); g.arc(x - 7, y - 21, 3.5, 0, 7); g.arc(x + 7, y - 21, 3.5, 0, 7); g.fill();   // bow
+  };
+  doll(45, 50, '#e0438a', '#7a4a22'); doll(173, 50, '#b05ad8', '#f0c050'); doll(109, 178, '#ff6aa8', '#3a2414'); doll(237, 178, '#e0438a', '#c0602a');
+  g.fillStyle = '#ff9cc4'; for (const [x, y] of [[109, 60], [237, 60], [45, 190], [173, 190]]){ g.beginPath(); g.moveTo(x, y + 6); g.bezierCurveTo(x - 10, y - 2, x - 4, y - 10, x, y - 4); g.bezierCurveTo(x + 4, y - 10, x + 10, y - 2, x, y + 6); g.fill(); }   // hearts
+});
+// iTUBE in the browser on her TV: Bronislav's channel «Брониславик»
+const itubeTex = canvasTex(512, 288, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ff2d2d'; g.beginPath(); g.roundRect(12, 10, 34, 24, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(25, 15); g.lineTo(36, 22); g.lineTo(25, 29); g.closePath(); g.fill();
+  g.fillStyle = '#111'; g.font = 'bold 22px sans-serif'; g.fillText('iTUBE', 52, 30);
+  g.fillStyle = '#eee'; g.beginPath(); g.roundRect(150, 10, 240, 24, 12); g.fill(); g.fillStyle = '#999'; g.font = '13px sans-serif'; g.fillText('брониславик', 164, 27);
+  // the video: Bronislav breaking spaghetti
+  g.fillStyle = '#1d1f27'; g.fillRect(12, 44, 330, 186);
+  g.fillStyle = '#e2a98a'; g.beginPath(); g.arc(177, 112, 34, 0, 7); g.fill();
+  g.fillStyle = '#ff6a00'; g.beginPath(); g.arc(177, 104, 36, Math.PI, 0); g.fill(); g.fillRect(141, 100, 72, 8);
+  g.fillStyle = '#111'; g.fillRect(160, 108, 34, 7);
+  g.fillStyle = '#1d1f27'; g.fillRect(132, 150, 90, 80); g.fillStyle = '#ff6a00'; g.beginPath(); g.arc(177, 180, 16, 0, 7); g.fill();
+  g.strokeStyle = '#f2c14e'; g.lineWidth = 4; g.beginPath(); g.moveTo(110, 150); g.lineTo(150, 140); g.moveTo(204, 140); g.lineTo(246, 152); g.stroke();
+  g.fillStyle = '#555'; g.fillRect(12, 224, 330, 6); g.fillStyle = '#ff2d2d'; g.fillRect(12, 224, 210, 6);
+  g.fillStyle = '#111'; g.font = 'bold 15px sans-serif'; g.fillText('ЛОМАЮ СПАГЕТТИ 10 ЧАСОВ (ЧЕЛЛЕНДЖ)', 12, 250);
+  g.fillStyle = '#ff6a00'; g.beginPath(); g.arc(26, 271, 12, 0, 7); g.fill(); g.fillStyle = '#111'; g.font = 'bold 13px sans-serif'; g.fillText('Б', 21, 276);
+  g.fillStyle = '#111'; g.font = 'bold 15px sans-serif'; g.fillText('Брониславик', 44, 270); g.fillStyle = '#777'; g.font = '12px sans-serif'; g.fillText('1,2 млн подписчиков', 44, 284);
+  g.fillStyle = '#ff2d2d'; g.beginPath(); g.roundRect(222, 258, 120, 24, 12); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.fillText('Подписаться', 240, 275);
+  // more of his videos down the side
+  const titles = ['Пранк над Макаром', 'Мой новый унитаз', 'Румтур: зал', 'Купил мотик!'];
+  titles.forEach((t, i) => { const y = 44 + i*60; g.fillStyle = ['#ff6a00', '#14141a', '#9a7a3a', '#ff6a10'][i]; g.fillRect(352, y, 70, 50); g.fillStyle = '#111'; g.font = 'bold 12px sans-serif'; g.fillText(t, 428, y + 18); g.fillStyle = '#777'; g.font = '11px sans-serif'; g.fillText('Брониславик', 428, y + 34); });
+});
 const posterTex = canvasTex(512, 256, (g, w, h) => {
   g.fillStyle = '#111'; g.fillRect(0, 0, w, h);
   const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, 'rgba(255,106,0,.25)'); gr.addColorStop(1, 'rgba(120,40,255,.25)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#ff6a00'; g.font = '88px "Russo One", "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('БРОНИСЛАВ', w/2, 120);
-  g.fillStyle = '#fff'; g.font = '48px "Russo One", "Arial Black", sans-serif'; g.fillText('TV · ПОДПИШИСЬ', w/2, 196);
+  g.fillStyle = '#ff6a00'; g.font = '62px "Russo One", "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('БРОНИСЛАВИК', w/2, 116);
+  g.fillStyle = '#fff'; g.font = '44px "Russo One", "Arial Black", sans-serif'; g.fillText('iTUBE · ПОДПИШИСЬ', w/2, 196);
   g.fillStyle = '#ff2d4f'; g.beginPath(); g.arc(40, 40, 16, 0, 7); g.fill();
 });
 const keyboardTex = canvasTex(256, 96, (g, w, h) => {
@@ -889,10 +1013,10 @@ const WINDOWS = [
   { dir:'h', c:0,  a:14.6, b:15.6, inner:1,  curtain:0xff6a00, room:'Спальня Бронислава', y:Y2 },
   { dir:'h', c:D,  a:3.0,  b:4.0,  inner:-1, curtain:0x7a3b52, room:'Качалка', y:Y2 },
   { dir:'h', c:D,  a:6.5,  b:7.5,  inner:-1, curtain:0x7a3b52, room:'Качалка', y:Y2 },
-  { dir:'h', c:D,  a:15.0, b:16.0, inner:-1, curtain:0x2f5f9a, room:'Гостевая', y:Y2 },
+  { dir:'h', c:D,  a:15.0, b:16.0, inner:-1, curtain:0xff8fc0, room:'Комната жены', y:Y2 },
   { dir:'v', c:0,  a:2.0,  b:3.0,  inner:1,  curtain:0x3a6a3a, room:'Реквизитная', y:Y2 },
   { dir:'v', c:0,  a:9.0,  b:10.0, inner:1,  curtain:0x7a3b52, room:'Качалка', y:Y2 },
-  { dir:'v', c:W,  a:9.0,  b:10.0, inner:-1, curtain:0x2f5f9a, room:'Гостевая', y:Y2 },
+  { dir:'v', c:W,  a:9.0,  b:10.0, inner:-1, curtain:0xff8fc0, room:'Комната жены', y:Y2 },
 ];
 const gapsFor = (dir, c, lv = 0) => WINDOWS.filter(w => w.dir === dir && w.c === c && !!w.y === !!lv).map(w => [w.a - .1, w.b + .1, 'w']);
 // outer walls (front door in the west wall, in the сени)
@@ -1396,7 +1520,7 @@ wardrobe(.4, 6.0, 1.2, .6, 1, 0);       // сени
 wardrobe(14.0, 11.68, 1.2, .6, 0, -1);  // кладовка
 wardrobe(17.68, 9.4, 1.2, .6, -1, 0);   // кладовка
 wardrobe(10.0, .4, 1.2, .6, 0, 1, 1);    // спальня Бронислава, второй этаж
-wardrobe(17.68, 11.0, 1.2, .6, -1, 0, 1); // гостевая, второй этаж
+wardrobe(17.68, 11.0, 1.2, .6, -1, 0, 1); // комната жены, второй этаж
 
 /* ================= second floor: a steep staircase from the corridor, four rooms off a hall, a balcony ================= */
 // furniture upstairs: boxes from the floor up, colliders on the second floor
@@ -1509,15 +1633,73 @@ const ucol = (x1, z1, x2, z2, top) => addCollider(x1, z1, x2, z2, top, { lvl:1 }
   for (const x of [5.0, 5.4]){ const db = cyl(house, x, Y2 + .08, 11.4, .012, .012, .35, mat.chrome, 6); db.rotation.x = Math.PI/2; for (const s of [-1, 1]) cyl(house, x, Y2 + .08, 11.4 + s*.15, .07, .07, .05, iron, 12).rotation.x = Math.PI/2; }
   const matM = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), M(0x2a2a2e, { rough:.95 })); matM.rotation.x = -Math.PI/2; matM.position.set(6.2, Y2 + .006, 9.6); house.add(matM);
 }
-// Гостевая: fold-out sofa, a TV on a stand, the balcony door
+// wallpaper laid over the bare wall in one room: a sheet 2 mm proud of the wall face, cut round doors and windows the way wallLine cuts the wall
+function wallpaperRun(dir, c, a, b, gaps, side, m, lv = 0){
+  const Y = lv ? Y2 : 0, top = lv ? H2 : H, f = c + side*.102, S = .6;
+  const sheet = (s0, e0, y0, y1) => {
+    if (e0 - s0 < .01 || y1 - y0 < .01) return;
+    const geo = new THREE.PlaneGeometry(e0 - s0, y1 - y0), uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (s0 + uv.getX(i)*(e0 - s0))/S, (y0 + uv.getY(i)*(y1 - y0))/S);
+    const p = new THREE.Mesh(geo, m), mid = (s0 + e0)/2, ym = Y + (y0 + y1)/2;
+    if (dir === 'h'){ p.position.set(mid, ym, f); p.rotation.y = side > 0 ? 0 : Math.PI; }
+    else { p.position.set(f, ym, mid); p.rotation.y = side > 0 ? Math.PI/2 : -Math.PI/2; }
+    house.add(p);
+  };
+  let s0 = a;
+  for (const [g1, g2, kind] of gaps){
+    sheet(s0, g1 + .1, 0, top);
+    if (kind === 'w') sheet(g1 + .1, g2 - .1, 0, .9);
+    sheet(g1 + .1, g2 - .1, 2.1, top);
+    s0 = g2 - .1;
+  }
+  sheet(s0, b, 0, top);
+}
+// Комната жены (the old guest room upstairs): all pink, doll wallpaper, a shelf of dolls, a very soft bed facing a TV with iTUBE on
+const WIFE_ROOM = { bed:{ x1:9.1, x2:11.35, z1:7.55, z2:9.25 }, tv:{ x:17.694, y:Y2 + .8, z:8.1 } };
 {
-  const sofaM = M(0x4a6a8a, { map:fabricTex, rough:.95, env:.2 });
-  ubox(9.6, 0, 9.5, .9, .42, 2.2, sofaM); ubox(9.2, .42, 9.5, .2, .5, 2.2, sofaM);
-  for (const s of [-1, 1]) ubox(9.6, .42, 9.5 + s*1.0, .9, .22, .2, sofaM);
-  ucol(9.1, 8.35, 10.1, 10.65, .9);
-  ubox(17.65, 0, 8.1, .45, .5, 1.1, mat.walnut); ubox(17.75, .5, 8.1, .1, .6, 1.0, M(0x141416, { rough:.3, env:1 }));
+  const paper = M(0xffffff, { map:dollPaperTex, rough:.9, env:.2 });
+  wallpaperRun('v', 9, 7.1, 11.9, [], 1, paper, 1);
+  wallpaperRun('v', W, 7.1, 11.9, [[8.9, 10.1, 'w']], -1, paper, 1);
+  wallpaperRun('h', 7, 9.1, 17.9, [[13.2, 14.5]], 1, paper, 1);
+  wallpaperRun('h', D, 9.1, 17.9, [[BALC.door.a, BALC.door.b], [14.9, 16.1, 'w']], -1, paper, 1);
+  const pink = M(0xff8fc0, { map:fabricTex, rough:.95, env:.15 }), pale = M(0xffd6e8, { map:fabricTex, rough:.95, env:.15 }), hot = M(0xff4f9a, { map:fabricTex, rough:.9, env:.2 });
+  const wood = M(0xf6b8d2, { rough:.4, env:.6 });
+  // the bed: a thick puffy mattress, a duvet that bulges, a heap of pillows and a quilted headboard
+  const { x1, x2, z1, z2 } = WIFE_ROOM.bed, bx = (x1 + x2)/2, bz = (z1 + z2)/2, bw = x2 - x1, bd = z2 - z1;
+  rbox(house, bx, Y2 + .14, bz, bw, .28, bd, wood, .04);
+  rbox(house, bx, Y2 + .42, bz, bw - .04, .3, bd - .04, pale, .14, 4);
+  rbox(house, bx + .2, Y2 + .6, bz, bw - .46, .12, bd + .02, pink, .06, 4);
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) sph(house, x1 + .75 + i*.38, Y2 + .62, bz + s*(bd/2 - .02), .09, pink, 1.2, .8, 1, 12);   // the duvet's puffy edge
+  for (const z of [bz - .42, bz + .42]) sph(house, x1 + .38, Y2 + .72, z, .2, pale, 1.1, .55, 1.4, 16);
+  sph(house, x1 + .52, Y2 + .7, bz, .14, hot, .9, .55, 1.1, 14);
+  rbox(house, x1 + .05, Y2 + .85, bz, .1, 1.1, bd + .1, hot, .05, 3);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) sph(house, x1 + .11, Y2 + .62 + j*.38, z1 + .3 + i*.55, .025, pale, 1, 1, 1, 8);   // quilting buttons
+  ucol(x1, z1, x2, z2, .7);
+  // a pink nightstand with a heart lamp, a pink rug
+  ubox(9.35, 0, 9.65, .45, .5, .45, wood, true);
+  cyl(house, 9.35, Y2 + .62, 9.65, .02, .05, .24, hot, 10);
+  cyl(house, 9.35, Y2 + .82, 9.65, .07, .14, .16, pale, 16, true);
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), M(0xff9cc4, { map:fabricTex, rough:.95 })); rug.rotation.x = -Math.PI/2; rug.scale.set(1.3, 1, 1); rug.position.set(13.2, Y2 + .008, 9.6); house.add(rug);
+  // the TV on a pink stand: iTUBE, Bronislav's channel
+  ubox(17.65, 0, 8.1, .45, .5, 1.1, wood); ubox(17.75, .5, 8.1, .1, .6, 1.0, M(0x141416, { rough:.3, env:1 }));
   ucol(17.4, 7.5, W, 8.7, 1.1);
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8), M(0x9aa0c8, { map:rep(carpetTex, 1, 1), rough:.95 })); rug.rotation.x = -Math.PI/2; rug.position.set(12.5, Y2 + .008, 9.6); house.add(rug);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(.92, .52), M(0x000000, { emissive:0xffffff, emissiveMap:itubeTex, ei:.85, rough:.2 }));
+  screen.position.set(WIFE_ROOM.tv.x, WIFE_ROOM.tv.y, WIFE_ROOM.tv.z); screen.rotation.y = -Math.PI/2; house.add(screen); powered.push(screen);
+  // her doll collection on three pink shelves by the door
+  for (const y of [.95, 1.4, 1.85]){
+    ubox(15.85, y, 7.23, 2.1, .03, .26, wood);
+    for (let i = 0; i < 6; i++){
+      const x = 14.97 + i*.35, dress = M([0xff4f9a, 0xb05ad8, 0xff8fc0, 0x6ab0ff, 0xffd23a, 0xe0438a][(i + y*10 | 0) % 6], { map:fabricTex, rough:.8 });
+      const hair = M([0x6a3a1c, 0xf0c050, 0x2a1a10, 0xc0602a][(i*3 + y*7 | 0) % 4], { rough:.8 });
+      const d = grp(house, x, Y2 + y + .015, 7.25);
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(.06, .13, 12), dress); skirt.position.y = .065; d.add(skirt);
+      cyl(d, 0, .15, 0, .025, .035, .06, dress, 8);
+      sph(d, 0, .21, 0, .033, M(0xf2c4a8, { rough:.6 }), 1, 1, 1, 10);
+      sph(d, 0, .225, -.014, .036, hair, 1, 1, .85, 10);
+      sph(d, 0, .26, .01, .012, hot, 1.6, .8, .8, 6);
+    }
+  }
+  ucol(14.8, 7.1, 16.9, 7.4, 2.0);
 }
 
 /* ---- door hardware shared by all doors ---- */
@@ -1676,7 +1858,7 @@ lightSwitch(3.5, .9, 6.9, 'n'); lightSwitch(.1, .9, 8.15, 'e'); lightSwitch(5.1,
 interiorDoor('h', 5, 3.9, 5.0, 5.0, -1, 'white', 1);     // реквизитная
 interiorDoor('h', 5, 13.3, 14.4, 14.4, -1, 'wood', 1);   // спальня Бронислава
 interiorDoor('h', 7, 3.9, 5.0, 3.9, 1, 'white', 1);      // качалка
-interiorDoor('h', 7, 13.3, 14.4, 14.4, 1, 'glass', 1);   // гостевая
+interiorDoor('h', 7, 13.3, 14.4, 14.4, 1, 'glass', 1);   // комната жены
 interiorDoor('h', D, BALC.door.a + .1, BALC.door.b - .1, BALC.door.b - .1, -1, 'glass', 1);   // балкон
 // the boarded door: a plain leaf with planks nailed across on the bedroom side; a crowbar breaks them
 const secret = { open:false, seen:false, t:0 };
@@ -2358,7 +2540,7 @@ crew.group.visible = copCrew.group.visible = copTalk.visible = false;
   for (let i = 0; i < poles.length - 1; i++) for (const dx of [-.5, .5]) sag(poles[i].clone().add(new THREE.Vector3(0, 0, dx)), poles[i + 1].clone().add(new THREE.Vector3(0, 0, dx)));
   sag(new THREE.Vector3(-15.1, 8.2, 3), new THREE.Vector3(-.1, 4.6, 5.2), .8);
   // neighbours
-  const lit = M(0x6f8aa0, { rough:.05, env:1.6 }), dark = M(0x34495a, { rough:.05, env:1.6 });
+  const lit = M(0x6f8aa0, { rough:.05, env:1.6 }), dark = M(0x34495a, { rough:.05, env:1.6 }); yard.userData.litWindows = lit;
   const neighbour = (x, z, ry, col, roofCol) => {
     const g = grp(yard, x, 0, z, ry);
     rbox(g, 0, 1.5, 0, 8, 3, 7, M(col, { rough:.8, map:sidingTex }), .02);
@@ -2376,14 +2558,16 @@ crew.group.visible = copCrew.group.visible = copTalk.visible = false;
   for (let i = 0; i < 80; i++){ const a = i/80*Math.PI*2, r = 70 + Math.random()*20; const t = new THREE.Mesh(new THREE.ConeGeometry(rand(2, 3.5), rand(8, 14), 6), forestM); t.position.set(4 + Math.cos(a)*r, 4, 6 + Math.sin(a)*r); yard.add(t); }
 }
 let sunLight;
-// daytime sky with clouds and the sun (which lights the yard and throws shadows through the windows)
+const SKY = { night:false, sun:2.6, hemi:.85, parts:null };
+// daytime sky with clouds and the sun (which lights the yard and throws shadows through the windows); at night a moon, stars and lit lamps instead
 {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 16), new THREE.MeshBasicMaterial({ map:skyTex, side:THREE.BackSide, fog:false, depthWrite:false, toneMapped:false }));
   sky.position.set(4, 0, 6); scene.add(sky);
+  const clouds = [];
   for (let i = 0; i < 16; i++){
     const a = Math.random()*Math.PI*2, r = rand(90, 150);
     const c = new THREE.Sprite(new THREE.SpriteMaterial({ map:cloudTex, fog:false, depthWrite:false, transparent:true, opacity:rand(.7, .95), toneMapped:false }));
-    const sc = rand(30, 60); c.scale.set(sc, sc/2, 1); c.position.set(4 + Math.cos(a)*r, rand(35, 70), 6 + Math.sin(a)*r); scene.add(c);
+    const sc = rand(30, 60); c.scale.set(sc, sc/2, 1); c.position.set(4 + Math.cos(a)*r, rand(35, 70), 6 + Math.sin(a)*r); scene.add(c); clouds.push(c);
   }
   const SUN_DIR = new THREE.Vector3(-26, 34, 20).normalize();
   const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:C(0xfff6d8).multiplyScalar(3), fog:false, depthWrite:false, toneMapped:false, transparent:true }));
@@ -2394,6 +2578,33 @@ let sunLight;
   Object.assign(sunLight.shadow.camera, { left:-30, right:30, top:30, bottom:-30, near:1, far:140 });
   sunLight.shadow.bias = -.0006; sunLight.shadow.normalBias = .03;
   scene.add(sunLight, sunLight.target);
+  // night: the moon where the sun was (so the shadows still fall the same way), stars, the porch lamp and the street lamp
+  const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map:moonTex, fog:false, depthWrite:false, toneMapped:false, transparent:true }));
+  moon.scale.set(16, 16, 1); moon.position.copy(sun.position); scene.add(moon);
+  const starPos = [];
+  for (let i = 0; i < 700; i++){ const a = Math.random()*Math.PI*2, y = rand(.08, 1), r = Math.sqrt(1 - y*y); starPos.push(4 + Math.cos(a)*r*170, y*170, 6 + Math.sin(a)*r*170); }
+  const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color:0xffffff, size:1.8, sizeAttenuation:false, fog:false, depthWrite:false, transparent:true, opacity:.85, toneMapped:false }));
+  scene.add(stars);
+  const lamps = [[-.2, 2.3, 9.0, 1.4], [-16.35, 7.3, 3, 3.2]].map(([x, y, z, sc]) => {
+    const l = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:C(0xffc070), fog:false, depthWrite:false, transparent:true, blending:THREE.AdditiveBlending }));
+    l.scale.set(sc, sc, 1); l.position.set(x, y, z); scene.add(l); return l;
+  });
+  moon.visible = stars.visible = false; lamps.forEach(l => { l.visible = false; });
+  SKY.parts = { sky, clouds, sun, moon, stars, lamps };
+}
+function setNight(night){
+  const { sky, clouds, sun, moon, stars, lamps } = SKY.parts;
+  Object.assign(SKY, { night, sun:night ? .5 : 2.6, hemi:night ? .6 : .85 });
+  sky.material.map = night ? nightSkyTex : skyTex; sky.material.needsUpdate = true;
+  for (const c of clouds) c.visible = !night;
+  sun.visible = !night; moon.visible = stars.visible = night; lamps.forEach(l => { l.visible = night; });
+  sunLight.color.copy(C(night ? 0x9fb4ff : 0xfff0d6));
+  hemi.color.copy(C(night ? 0xb8b0d8 : 0xcfe0ff)); hemi.groundColor.copy(C(night ? 0x5a4a38 : 0x7a6a50));   // indoors the lamps are on, so not too dark
+  const haze = C(night ? 0x0b1020 : 0xb9cde2);
+  scene.background.copy(haze); scene.fog.color.copy(haze); scene.fog.near = night ? 18 : 35; scene.fog.far = night ? 110 : 140;
+  if (yard.userData.litWindows) yard.userData.litWindows.emissive.copy(C(night ? 0xffb050 : 0x000000));   // the neighbours are home
+  renderer.shadowMap.needsUpdate = true;
 }
 /* ---- подвал: reached through a люк in the кладовка. It is built off to the side and 3.2 m down,
    so its colliders keep heights from its own floor and nothing upstairs overlaps it.
@@ -3522,6 +3733,36 @@ const makar = (() => {
   scene.add(g);
   return { group:g, legL, legR, armL, armR, pad, mark, markBang, eyeMat };
 })();
+/* ---- жена Бронислава: pink dress, long brown hair with a bow; a belt she brings out when he does not listen ---- */
+const wife = (() => {
+  const g = new THREE.Group(); g.rotation.order = 'YXZ';   // heading first, so she can lie back on the bed or the лежак
+  const dressM = M(0xff7ab8, { map:fabricTex, rough:.8, env:.3 }), skinM = M(0xf2c4a8, { rough:.55, env:.35 });
+  const hairM = M(0x6a3a1c, { rough:.75, env:.4 }), shoeM = M(0xff3d8b, { rough:.35, env:.8 }), bowM = M(0xff2d8a, { rough:.5 });
+  const limb = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); g.add(p); return p; };
+  const legL = limb(-.1, .82), legR = limb(.1, .82);
+  for (const leg of [legL, legR]){ cyl(leg, 0, -.38, 0, .065, .055, .76, skinM, 10); rbox(leg, 0, -.79, .04, .11, .07, .22, shoeM, .03); }
+  cyl(g, 0, .95, 0, .17, .36, .55, dressM, 20);    // a bell skirt
+  cyl(g, 0, 1.35, 0, .2, .18, .35, dressM, 16);
+  sph(g, 0, 1.52, 0, .2, dressM, 1, .5, .8, 14);
+  const armL = limb(-.25, 1.5), armR = limb(.25, 1.5);
+  for (const arm of [armL, armR]){ cyl(arm, 0, -.28, 0, .05, .045, .56, skinM, 8); sph(arm, 0, -.58, 0, .055, skinM, 1, 1, 1, 8); }
+  cyl(g, 0, 1.6, 0, .06, .07, .1, skinM, 10);
+  sph(g, 0, 1.78, 0, .17, skinM, 1, 1.08, 1, 20);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(.185, 18, 10, 0, Math.PI*2, 0, Math.PI*.55), hairM); hair.position.set(0, 1.8, -.01); hair.rotation.x = -.25; g.add(hair);
+  rbox(g, 0, 1.56, -.11, .34, .5, .1, hairM, .05);   // long hair down her back
+  for (const s of [-1, 1]) sph(g, s*.07, 1.97, -.04, .05, bowM, 1.3, .8, .7, 10);
+  const eyeMat = BASIC(0x2a1a10);
+  for (const s of [-1, 1]) sph(g, s*.06, 1.8, .158, .018, eyeMat, 1, 1, .5, 8);
+  rbox(g, 0, 1.71, .165, .06, .016, .01, M(0xd8264a, { rough:.4 }), .006);
+  const belt = new THREE.Group(); belt.position.set(0, -.6, .02); armR.add(belt);
+  rbox(belt, 0, -.3, 0, .035, .6, .012, M(0x3a2414, { rough:.5, env:.6 }), .004);
+  rbox(belt, 0, 0, 0, .06, .05, .015, mat.brass, .006);
+  belt.visible = false;
+  const name = textSprite('ЖЕНА', '#ff7ab8', .7); name.position.y = 2.25; g.add(name);
+  g.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(g);
+  return { group:g, legL, legR, armL, armR, belt };
+})();
 const MK = { x:CEL.chair.x, z:CEL.chair.z, a:Math.PI/2, state:'game', pose:'sit', sitting:true, meter:0, seen:false, phase:0, prevPhase:0,
   taskT:30, susT:0, grabT:0, searchT:0, speakT:4, lostT:0, workT:0, hideSeen:null, chased:false, met:false, outside:false, tripT:300, swimT:0, shoutCd:0, stim:{ x:0, z:0 }, lastSeen:{ x:0, z:0 }, field:null, fieldCell:-1, fieldAge:0 };
 // his own little nav grid for the подвал
@@ -3678,6 +3919,7 @@ for (const it of PICKUPS) sadd(INV_DEFS[it.id].name, KI, it.g, { item:it.id });
 sadd('Бронислав (статуя)', PERS, bron.group);
 sadd('Бобик (статуя)', PERS, dog.g);
 sadd('Макар (статуя)', PERS, makar.group);
+sadd('Жена Бронислава (статуя)', PERS, wife.group);
 const spawned = [];
 function spawnObject(def){
   const box = new THREE.Box3().setFromObject(def.src), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
@@ -3895,6 +4137,15 @@ $('endingsBtn').addEventListener('click', () => showEndings('startScreen'));
 function syncJoyBtn(){ $('joyBtn').textContent = 'Джойстик: ' + (joyOn ? 'вкл' : 'выкл'); $('joyBtn').setAttribute('aria-pressed', joyOn); }
 $('joyBtn').addEventListener('click', () => { joyOn = !joyOn; try { localStorage.setItem('pobeg-joy', joyOn ? 'on' : 'off'); } catch (e) {} syncJoyBtn(); });
 syncJoyBtn();
+let nightOn = false;
+try { nightOn = localStorage.getItem('pobeg-time') === 'night'; } catch (e) {}
+function syncTimeBtn(){
+  setNight(nightOn);
+  $('timeBtn').textContent = 'Время: ' + (nightOn ? 'ночь' : 'день'); $('timeBtn').setAttribute('aria-pressed', nightOn);
+  $('timeTag').textContent = nightOn ? 'ночь' : 'день';
+}
+$('timeBtn').addEventListener('click', () => { nightOn = !nightOn; try { localStorage.setItem('pobeg-time', nightOn ? 'night' : 'day'); } catch (e) {} syncTimeBtn(); });
+syncTimeBtn();
 // gamepad: left stick — move, right stick — look, A — action, B — crouch, RT/LS — run, RB/LB — fly up/down, Y — land
 addEventListener('gamepadconnected', () => { pad.seen = true; if (state === 'play') banner('Геймпад подключён', 'good', 2); });
 function pollPad(dt){
@@ -3945,16 +4196,16 @@ function moodNow(){
   return 'calm';
 }
 function speak(text, mood = 'calm', priority = 1, fixedVol, who = B){
-  if (!VOICE.ok || muted || (state !== 'play' && state !== 'caught' && state !== 'mcaught' && state !== 'waterOff' && state !== 'radiation' && state !== 'won' && state !== 'alarm' && state !== 'blackout' && state !== 'driving' && state !== 'slip' && state !== 'cops') || text.startsWith('*')) return;
+  if (!VOICE.ok || muted || (state !== 'play' && state !== 'caught' && state !== 'mcaught' && state !== 'wcaught' && state !== 'waterOff' && state !== 'radiation' && state !== 'won' && state !== 'alarm' && state !== 'blackout' && state !== 'driving' && state !== 'slip' && state !== 'cops') || text.startsWith('*')) return;
   const d = Math.hypot(who.x - camera.position.x, who.z - camera.position.z);
-  const los = (who === B ? B.level : 0) === P.level && clearSight(who.x, who.z, camera.position.x, camera.position.z, false, P.level);
+  const los = (who === B || who === WF ? who.level : 0) === P.level && clearSight(who.x, who.z, camera.position.x, camera.position.z, false, P.level);
   const v = fixedVol ?? Math.max(0, 1 - d/20)*(los ? 1 : .55);
   if (v < .06) return;
   if (speechSynthesis.speaking || speechSynthesis.pending){ if (priority < 2) return; speechSynthesis.cancel(); }
   const u = new SpeechSynthesisUtterance(text.replace(/[*«»]/g, ''));
   u.lang = 'ru-RU'; if (VOICE.v) u.voice = VOICE.v;
   const [rate, pitch] = MOODS[mood] || MOODS.calm;
-  u.rate = rate; u.pitch = (VOICE.male ? pitch : pitch*.62)*(who === MK ? 1.4 : 1);   // no male voice installed → pull a female one down; Макар is younger
+  u.rate = rate; u.pitch = (VOICE.male ? pitch : pitch*.62)*(who === MK ? 1.4 : who === WF ? 1.75 : 1);   // no male voice installed → pull a female one down; Макар is younger; his wife higher still
   u.volume = Math.min(1, v);
   try { speechSynthesis.speak(u); } catch (e) {}
 }
@@ -4047,7 +4298,7 @@ function resetWorld(){
   briefsOnDetector.visible = false;
   clearSpawns(true); closeSpawn();
   dog.alert = 0; dog.cd = 0; dog.barking = 0;
-  resetLizard(); resetVac();
+  resetLizard(); resetVac(); resetWife();
   resetMakar(); P.cellar = false; hatch.open = 0; boltP = 0; cel.bolt.position.x = CEL.door.x + .12; valveP = 0; waterOff = false;
   inv = []; invKey = '-'; 
   for (const b of spagBits) house.remove(b); spagBits.length = 0; if (spagPack) spagPack.rotation.z = .15;
@@ -4287,11 +4538,14 @@ function endRun(id){
   $('againBtn').focus();
 }
 // caught but attempts are left: black out, wake up in the bedroom, Bronislav hides the key again
-function startRespawn(byMakar){
+function startRespawn(byMakar, byWife){
   state = 'respawn'; respawnT = 2.4; respawned = false; stopWcMusic();
   const lostKey = hasKey || doorOpen || hasFireKey || hasElecKey || hasCarKey || hasBbwKey || hasMotoKey;
   $('fadeTitle').textContent = `Попытка ${catches + 1} из ${maxCatches()}`;
-  $('fadeText').textContent = byMakar
+  $('fadeText').textContent = byWife
+    ? (lostKey ? 'Жена Бронислава отвела тебя к нему за ухо. Бронислав отобрал ключ и спрятал его в новом месте. Ты снова в спальне.'
+            : 'Жена Бронислава отвела тебя к нему за ухо, а сама пошла досматривать «Брониславика». Ты снова в спальне.')
+    : byMakar
     ? (lostKey ? 'Макар вытащил тебя из подвала и сдал брату. Бронислав отобрал ключ и спрятал его в новом месте. Ты снова в спальне.'
             : 'Макар вытащил тебя из подвала и сдал брату, а сам вернулся к танчикам. Ты снова в спальне.')
     : lostKey ? 'Бронислав выложил ролик, отобрал ключ, запер дверь и спрятал ключ в новом месте. Ты снова в спальне.'
@@ -4305,6 +4559,7 @@ function doRespawn(){
   // caught downstairs: back to the bedroom, Макар back to his танчики
   if (P.cellar) $('goalText').textContent = goalBefore;
   makarSit(); MK.speakT = 4; $('mbubble').classList.remove('on');
+  resetWife();   // back on her bed
   if (hasFireKey){ hasFireKey = false; placeFireKey(); }
   if (hasElecKey){ hasElecKey = false; placeElecKey(); }
   if (hasCarKey){ hasCarKey = false; placeCarKey(); }
@@ -4609,7 +4864,7 @@ function doAction(){
 function D_(){ return DIFF[difficulty]; }
 function nextTask(){
   standUp();
-  const list = Object.keys(TASKS).filter(k => k !== B.task);
+  const list = Object.keys(TASKS).filter(k => k !== B.task && TASKS[k].w > 0);   // w:0 tasks happen only when someone sends him
   const total = list.reduce((s, k) => s + TASKS[k].w, 0);
   let r = Math.random()*total, t = list[0];
   for (const k of list){ r -= TASKS[k].w; if (r <= 0){ t = k; break; } }
@@ -4634,51 +4889,52 @@ function enterChase(){
   if (B.state !== 'chase'){ chases++; sfx.sting(); say(pick(CHASE_PHRASES), 2); banner('Бронислав тебя заметил! Беги и прячься!', 'warn', 2.2); }
   standUp(); B.state = 'chase'; B.meter = 1; B.lostT = 0;
 }
-// tl: the floor the target is on; on the other floor he heads for the stairs and climbs them first
-function navStep(tx, tz, speed, dt, cacheKey, tl = 0){
-  if (B.climb) return climbStep(dt);
-  if (B.level !== tl){
-    const e = B.level ? STAIRS.top : STAIRS.bottom;
-    if (navStep(e.x, e.z, speed, dt, 'stairs', B.level) || Math.hypot(e.x - B.x, e.z - B.z) < .3) B.climb = { t:0, up:!B.level };
+// tl: the floor the target is on; on the other floor he heads for the stairs and climbs them first.
+// who: whoever is walking (Bronislav unless said otherwise); navBlocked must be the grid of their floor
+function navStep(tx, tz, speed, dt, cacheKey, tl = 0, who = B){
+  if (who.climb) return climbStep(dt, who);
+  if (who.level !== tl){
+    const e = who.level ? STAIRS.top : STAIRS.bottom;
+    if (navStep(e.x, e.z, speed, dt, 'stairs', who.level, who) || Math.hypot(e.x - who.x, e.z - who.z) < .3) who.climb = { t:0, up:!who.level };
     return false;
   }
-  if (cacheKey) cacheKey += '@' + B.level;
+  if (cacheKey) cacheKey += '@' + who.level;
   const tc = nearestFree(cellAt(tx, tz));
   let f;
   if (cacheKey){ f = fieldCache[cacheKey] || (fieldCache[cacheKey] = bfsField(tc)); }
   else {
-    B.fieldAge += dt;
-    if (B.fieldCell !== tc || B.fieldAge > .5 || !B.field){ B.field = bfsField(tc); B.fieldCell = tc; B.fieldAge = 0; }
-    f = B.field;
+    who.fieldAge += dt;
+    if (who.fieldCell !== tc || who.fieldAge > .5 || !who.field){ who.field = bfsField(tc); who.fieldCell = tc; who.fieldAge = 0; }
+    f = who.field;
   }
-  const dist = Math.hypot(tx - B.x, tz - B.z);
+  const dist = Math.hypot(tx - who.x, tz - who.z);
   if (dist < .12) return true;
   let ax = tx, az = tz;
-  if (!clearLine(B.x, B.z, tx, tz)){
-    const c = cellAt(B.x, B.z);
+  if (!clearLine(who.x, who.z, tx, tz)){
+    const c = cellAt(who.x, who.z);
     let cur = c, best = -1;
     for (let k = 0; k < 14; k++){
       const n = downhill(f, cur); if (n < 0) break; cur = n;
-      if (clearLine(B.x, B.z, ccx(cur), ccz(cur))) best = cur;
+      if (clearLine(who.x, who.z, ccx(cur), ccz(cur))) best = cur;
     }
     if (best < 0) best = downhill(f, c);
     if (best >= 0){ ax = ccx(best); az = ccz(best); }
   }
-  const vx = ax - B.x, vz = az - B.z, vl = Math.hypot(vx, vz) || 1;
+  const vx = ax - who.x, vz = az - who.z, vl = Math.hypot(vx, vz) || 1;
   const step = Math.min(vl, speed*dt);
-  B.x += vx/vl*step; B.z += vz/vl*step;
-  B.a = turnTo(B.a, Math.atan2(vx, vz), dt*9);
-  B.phase += step*2.6;
+  who.x += vx/vl*step; who.z += vz/vl*step;
+  who.a = turnTo(who.a, Math.atan2(vx, vz), dt*9);
+  who.phase += step*2.6;
   return false;
 }
-function climbStep(dt){
-  const c = B.climb; c.t = Math.min(1, c.t + dt/1.6);
+function climbStep(dt, who = B){
+  const c = who.climb; c.t = Math.min(1, c.t + dt/1.6);
   const k = c.up ? c.t : 1 - c.t;   // 0 at the foot of the stairs, 1 at the top
-  B.x = STAIRS.x1 + k*(STAIRS.x2 - STAIRS.x1); B.z = (STAIRS.z1 + STAIRS.z2)/2; B.climbY = k*Y2;
-  B.a = c.up ? Math.PI/2 : -Math.PI/2; B.phase += dt*5;
+  who.x = STAIRS.x1 + k*(STAIRS.x2 - STAIRS.x1); who.z = (STAIRS.z1 + STAIRS.z2)/2; who.climbY = k*Y2;
+  who.a = c.up ? Math.PI/2 : -Math.PI/2; who.phase += dt*5;
   if (c.t >= 1){
-    B.level = c.up ? 1 : 0; B.climb = null; B.field = null; navBlocked = NAV[B.level];
-    const e = B.level ? STAIRS.top : STAIRS.bottom; B.x = e.x; B.z = e.z;
+    who.level = c.up ? 1 : 0; who.climb = null; who.field = null; navBlocked = NAV[who.level];
+    const e = who.level ? STAIRS.top : STAIRS.bottom; who.x = e.x; who.z = e.z;
   }
   return false;
 }
@@ -4793,6 +5049,12 @@ function updateBronOnFloor(dt){
         nextTask();
       }
       break;
+    case 'belted':   // his wife is at him with the belt: he notices nothing else
+      B.meter = 0; B.pose = 'walk'; B.phase += dt*12; B.beltT -= dt;
+      B.a = turnTo(B.a, Math.atan2(WF.x - B.x, WF.z - B.z), dt*6);
+      if (B.speakT <= 0){ say(pick(BELT_OUCH), 1.3, 'angry', 2); B.speakT = rand(1.2, 1.7); }
+      if (B.beltT <= 0){ say('Всё, всё! Иду мыть посуду!', 2.4, 'angry', 2); bronHelpDishes(); }
+      break;
     case 'search':
       B.pose = 'walk';
       B.searchT -= dt; B.a += dt*1.6;
@@ -4806,12 +5068,215 @@ function updateBronOnFloor(dt){
   return d;
 }
 function makeNoise(x, z, kind){
-  if (state !== 'play' || B.state === 'chase') return;
+  if (state !== 'play' || B.state === 'chase' || B.state === 'belted') return;
   standUp();
   B.state = 'investigate'; B.noise = { x, z, kind, lvl:0 }; B.invArrived = false; B.invT = 0;
   sfx.hm();
   say(pick({ music:MUSIC_REACT, flush:FLUSH_REACT, spaghetti:SPAG_REACT, dog:DOG_REACT, lizard:LIZARD_REACT, makar:MAKAR_REACT, pool:MAKAR_REACT }[kind]), 2.6, 'angry', 2);
   banner({ music:'Умный унитаз заиграл музыку! Бронислав идёт в туалет!', flush:'Бронислав услышал смыв и идёт проверить!', spaghetti:'Бронислав услышал хруст и бежит на кухню!', dog:'Бобик лает! Бронислав идёт посмотреть!', lizard:'Ящерка тебя лижет! Бронислав услышал и идёт в зал!', makar:'Макар орёт из подвала! Бронислав идёт в кладовку!', pool:'Макар увидел тебя из бассейна и зовёт Бронислава!' }[kind], 'warn', 2.4);
+}
+/* ---- жена Бронислава: lies on her soft bed watching «Брониславик» on iTUBE, washes his dishes, sunbathes on the лежак,
+   swims in the pool. Now and then she sends him to help with the dishes; if he does not listen, she comes with the belt ---- */
+const WIFE_DOOR = { in:{ x:.9, z:9.0 }, out:{ x:-1.1, z:9.0 } };   // the front door, from the сени and from the porch
+const WIFE_ACTS = {
+  bed:     { lvl:1, spot:[11.8, 8.4], lie:{ x:11.15, z:8.4, a:Math.PI/2, tilt:-1.2, y:Y2 + .72 }, dur:[30, 50], w:4,
+             say:['Ой, Брониславик новый ролик выложил!','Лайк, конечно. Это же мой муж!','Опять спагетти ломает… Красавчик.','Какая кроватка мягкая…'] },
+  dishes:  { lvl:0, spot:[5.9, 10.85], a:0, pose:'wash', dur:[12, 18], w:2,
+             say:['Опять вся посуда в спагетти…','Кто ел колбасу руками?!','Бронислав, ну хоть тарелку за собой убери!'] },
+  lounger: { lvl:0, out:true, spot:[24.75, 8.3], lie:{ x:25.55, z:7.75, a:Math.PI, tilt:-1.15, y:.45 }, dur:[15, 25], w:1.2,
+             say:['Вот это отдых…','Брониславик, принеси коктейль!','Загораю. Не мешать!'] },
+  swim:    { lvl:0, out:true, spot:[25.5, 2.95], swim:true, dur:[12, 20], w:1,
+             say:['Водичка — класс!','Макар, не брызгайся!','Я плаваю, как русалка!'] },
+};
+const WIFE_ASK = ['Бронислав! Иди помоги мне с посудой!','Брониславик! Хватит сидеть, иди посуду мой!','Бронислав, посуда сама себя не помоет!'];
+const B_OBEY = ['Иду, зай! Уже бегу!','Ладно-ладно, иду помогать!'];
+const B_REFUSE = ['Ща, у меня стрим! Потом!','Зай, я занят, у меня контент!'];
+const WIFE_ANGRY = ['Ах так?! Ну всё, где мой ремень!','Потом?! Сейчас я тебе покажу «потом»!'];
+const WIFE_BEAT = ['Будешь знать, как жену не слушать!','Вот тебе стрим! Вот тебе контент!'];
+const BELT_OUCH = ['Ай! Ай! Всё, всё!','Ой! Зай, не надо! Иду!','Ай! Подписчики, не смотрите!'];
+const WIFE_SPOT = ['Ой! А ты кто такой?! Стой!','Чужой в доме! А ну стой!','Брониславик, у нас вор! Сама поймаю!'];
+const WIFE_LOST = ['Убежал… Ладно, досмотрю Брониславика.','Ну и беги. Я всё мужу расскажу!'];
+const WIFE_CATCH = ['Попался! Ну-ка пошли к Брониславу!','Ага! Будешь знать, как по чужим домам лазить!'];
+const pInHouse = () => P.x > 0 && P.x < W && P.z > 0 && P.z < D;
+// she notices you like he does, only nearer, and hardly at all while she lies watching iTUBE; never in «Практика» or with invisibility
+function wifeSees(){
+  if (cheat('ghost') || D_().blind || P.hidden || P.cellar || WF.climb || WF.level !== P.level) return false;
+  const dx = P.x - WF.x, dz = P.z - WF.z, d = Math.hypot(dx, dz), range = WF.pose === 'lie' ? 4.5 : WF.pose === 'swim' ? 6 : 7;
+  if (d > range || !clearSight(WF.x, WF.z, P.x, P.z, P.crouch, P.level)) return false;
+  return d < 1.5 || Math.abs(angDiff(Math.atan2(dx, dz), WF.a)) < Math.PI/3;
+}
+function wifeSpot(){
+  wifeStandUp();
+  Object.assign(WF, { state:'chase', pose:'walk', lostT:0, meter:1, replyT:0, lastX:P.x, lastZ:P.z, lastLvl:P.level, lastOut:!pInHouse() });
+  sfx.sting(); banner('Жена Бронислава тебя заметила! Беги!', 'warn', 2.2);
+  wifeSay(pick(WIFE_SPOT), 2.4, 'angry', 2);
+}
+// she uses up your attempts just like Bronislav and Makar; the last one ends the run
+function wifeCatch(){
+  state = 'wcaught'; caughtT = 1.9; WF.pose = 'grab';
+  catches++; syncLives();
+  $('prompt').hidden = true; $('eye').classList.remove('on');
+  sfx.sting(); wifeSay(pick(WIFE_CATCH), 2, 'angry', 3);
+}
+const WIFE_DONE = ['Вот так. И чтоб тарелки блестели!','Посуда ждёт, Брониславик!'];
+const WF = { x:11.15, z:8.4, a:Math.PI/2, level:1, climb:null, climbY:0, phase:0, field:null, fieldCell:-1, fieldAge:0,
+  outside:false, act:'bed', state:'act', pose:'lie', lie:WIFE_ACTS.bed.lie, actT:20, goal:null, doorT:0, door:0,
+  speakT:5, askT:45, replyT:0, huntT:0, beatT:0, slapT:0, swimK:0, after:null, meter:0, lostT:0, lastX:0, lastZ:0, lastLvl:0, lastOut:false };
+let wbubbleT = 0;
+function resetWife(){
+  Object.assign(WF, { x:WIFE_ACTS.bed.lie.x, z:WIFE_ACTS.bed.lie.z, a:WIFE_ACTS.bed.lie.a, level:1, climb:null, climbY:0, field:null, fieldCell:-1, fieldAge:0,
+    outside:false, act:'bed', state:'act', pose:'lie', lie:WIFE_ACTS.bed.lie, actT:rand(15, 30), goal:null, door:0,
+    speakT:rand(4, 8), askT:rand(35, 55), replyT:0, after:null, meter:0, lostT:0 });
+  $('wbubble').classList.remove('on'); wbubbleT = 0;
+}
+// you hear and see her only on her floor (or outside, from the yard)
+const wifeNear = () => !P.cellar && (WF.outside ? !P.level : WF.level === P.level) && Math.hypot(WF.x - P.x, WF.z - P.z) < 18;
+function wifeSay(text, time = 2.6, mood = 'hype', priority = 1){
+  if ((state !== 'play' && state !== 'wcaught') || !wifeNear()) return;
+  $('wbubble').textContent = text; $('wbubble').classList.add('on'); wbubbleT = time;
+  speak(text, mood, priority, undefined, WF);
+}
+function bronHelpDishes(){ standUp(); B.task = 'dishes'; B.taskT = rand(...TASKS.dishes.dur); B.state = 'walk'; B.pose = 'walk'; }
+// walk on her own floor's grid; the front door is locked to everyone else, so she goes through it on a little script
+function wifeNav(x, z, speed, dt, key, lvl){
+  navBlocked = NAV[WF.level];
+  try { return navStep(x, z, speed, dt, key, lvl, WF); } finally { navBlocked = NAV[0]; }
+}
+function wifeGo(dt, speed){
+  const g = WF.goal;
+  if (WF.outside !== !!g.out){
+    const e = WF.outside ? WIFE_DOOR.out : WIFE_DOOR.in;
+    if (wifeNav(e.x, e.z, speed, dt, WF.outside ? 'wife-door-out' : 'wife-door-in', 0)){ WF.after = WF.state; WF.state = 'door'; WF.doorT = 0; }
+    return false;
+  }
+  return wifeNav(g.x, g.z, speed, dt, g.key, g.lvl);
+}
+function wifeStandUp(){
+  const A = WIFE_ACTS[WF.act];
+  if (WF.pose === 'lie' || WF.pose === 'swim'){ WF.x = A.spot[0]; WF.z = A.spot[1]; }
+  WF.pose = 'walk';
+}
+function wifeNextAct(){
+  wifeStandUp();
+  const list = Object.keys(WIFE_ACTS).filter(k => k !== WF.act), total = list.reduce((s, k) => s + WIFE_ACTS[k].w, 0);
+  let r = Math.random()*total, k = list[0];
+  for (const n of list){ r -= WIFE_ACTS[n].w; if (r <= 0){ k = n; break; } }
+  const A = WIFE_ACTS[k];
+  Object.assign(WF, { act:k, state:'go', pose:'walk', goal:{ x:A.spot[0], z:A.spot[1], lvl:A.lvl, out:!!A.out, key:'wife-' + k } });
+}
+function wifeArrive(){
+  const A = WIFE_ACTS[WF.act];
+  Object.assign(WF, { state:'act', actT:rand(...A.dur), speakT:rand(2, 5) });
+  if (A.lie){ Object.assign(WF, { x:A.lie.x, z:A.lie.z, a:A.lie.a, pose:'lie', lie:A.lie }); }
+  else if (A.swim){ WF.pose = 'swim'; WF.swimK = 0; }
+  else { WF.a = A.a; WF.pose = A.pose; }
+}
+const wifeCanAsk = () => state === 'play' && (B.state === 'task' || B.state === 'walk') && !B.climb && B.task !== 'dishes';
+function updateWife(dt){
+  WF.speakT -= dt; WF.askT -= dt;
+  if (state === 'play' && (WF.state === 'act' || WF.state === 'go')){
+    const sees = wifeSees(), d = Math.hypot(P.x - WF.x, P.z - WF.z);
+    WF.meter = sees ? Math.min(1, WF.meter + dt*(d < 2.5 ? 3 : 1.4)*(P.crouch ? .6 : 1)) : Math.max(0, WF.meter - dt*.3);
+    if (WF.meter >= 1){ wifeSpot(); return; }
+  }
+  // through the front door: it swings open for her and shuts behind her
+  if (WF.state === 'door'){
+    WF.doorT = Math.min(1, WF.doorT + dt/1.3);
+    const [a, b] = WF.outside ? [WIFE_DOOR.out, WIFE_DOOR.in] : [WIFE_DOOR.in, WIFE_DOOR.out];
+    WF.x = a.x + (b.x - a.x)*WF.doorT; WF.z = a.z + (b.z - a.z)*WF.doorT; WF.a = Math.atan2(b.x - a.x, b.z - a.z); WF.phase += dt*5; WF.pose = 'walk';
+    if (WF.doorT >= 1){ WF.outside = !WF.outside; WF.state = WF.after || 'go'; WF.field = null; }
+    return;
+  }
+  // he answers a moment after she calls
+  if (WF.replyT > 0){
+    WF.replyT -= dt;
+    if (WF.replyT <= 0 && wifeCanAsk()){
+      if (Math.random() < .55){ say(pick(B_OBEY), 2.2, 'sly', 2); bronHelpDishes(); }
+      else {
+        say(pick(B_REFUSE), 2.4, 'sly', 2);
+        wifeStandUp(); wifeSay(pick(WIFE_ANGRY), 2.6, 'angry', 2);
+        Object.assign(WF, { state:'hunt', huntT:60, pose:'walk' });
+      }
+    }
+  }
+  switch (WF.state){
+    case 'go':
+      if (wifeGo(dt, 1.4)) wifeArrive();
+      break;
+    case 'act': {
+      const A = WIFE_ACTS[WF.act];
+      WF.actT -= dt;
+      if (A.swim){   // laps round the pool, facing the way she swims
+        const px = WF.x, pz = WF.z; WF.swimK += dt*.45;
+        WF.x = POOL.x - Math.sin(WF.swimK)*1.2; WF.z = POOL.z - Math.sin(WF.swimK*1.7)*.4;
+        if (Math.hypot(WF.x - px, WF.z - pz) > 1e-4) WF.a = Math.atan2(WF.x - px, WF.z - pz);
+      }
+      if (WF.speakT <= 0){ wifeSay(pick(A.say)); WF.speakT = rand(9, 16); }
+      if (WF.askT <= 0 && WF.replyT <= 0 && wifeCanAsk()){ WF.askT = rand(50, 80); WF.replyT = 1.8; wifeSay(pick(WIFE_ASK), 2.4, 'angry', 2); }
+      else if (WF.actT <= 0 && WF.replyT <= 0) wifeNextAct();
+      break;
+    }
+    case 'hunt': {   // after him, wherever he is, belt in hand
+      WF.huntT -= dt;
+      if (WF.huntT <= 0 || state !== 'play'){ wifeNextAct(); break; }
+      WF.goal = { x:B.x, z:B.z, lvl:B.climb ? (B.climb.up ? 1 : 0) : B.level, out:false, key:null };
+      const ok = B.state === 'task' || B.state === 'walk' || B.state === 'investigate' || B.state === 'suspicious' || B.state === 'search';   // not while he carries the vacuum
+      if (ok && !WF.outside && !B.climb && !WF.climb && WF.level === B.level && Math.hypot(B.x - WF.x, B.z - WF.z) < 1.1){
+        standUp();
+        Object.assign(B, { state:'belted', beltT:4.5, speakT:.3, meter:0 });
+        Object.assign(WF, { state:'beat', beatT:4.5, slapT:0, pose:'beat', speakT:1.5 });
+        wifeSay(pick(WIFE_BEAT), 2, 'angry', 2);
+        if (state === 'play') banner('Жена бьёт Бронислава ремнём! Ему сейчас не до тебя', 'good', 3);
+      } else wifeGo(dt, 2.3);
+      break;
+    }
+    case 'chase': {   // after you; she gives up once she has not seen you for a few seconds
+      const sees = wifeSees();
+      if (sees) Object.assign(WF, { lostT:0, lastX:P.x, lastZ:P.z, lastLvl:P.level, lastOut:!pInHouse() }); else WF.lostT += dt;
+      if (sees && Math.hypot(P.x - WF.x, P.z - WF.z) < .8){ wifeCatch(); break; }
+      if (WF.lostT > 4 || state !== 'play'){ wifeSay(pick(WIFE_LOST), 2.6, 'calm', 2); WF.meter = 0; wifeNextAct(); break; }
+      if (WF.speakT <= 0){ wifeSay(pick(WIFE_SPOT), 2, 'angry'); WF.speakT = rand(3, 5); }
+      WF.goal = { x:WF.lastX, z:WF.lastZ, lvl:WF.lastLvl, out:WF.lastOut, key:null };
+      wifeGo(dt, 3.0);   // faster than you walk, slower than you run
+      break;
+    }
+    case 'beat': {
+      WF.beatT -= dt; WF.slapT -= dt;
+      WF.a = turnTo(WF.a, Math.atan2(B.x - WF.x, B.z - WF.z), dt*8);
+      if (WF.slapT <= 0){
+        WF.slapT = .38;
+        const v = !wifeNear() ? 0 : Math.max(0, 1 - Math.hypot(WF.x - P.x, WF.z - P.z)/14);
+        noise(.06, .55*v, 2600); tone(320, .07, .2*v, 'square', 140);
+      }
+      if (WF.speakT <= 0){ wifeSay(pick(WIFE_BEAT), 1.8, 'angry', 2); WF.speakT = 2.2; }
+      if (WF.beatT <= 0){ wifeSay(pick(WIFE_DONE), 2.4, 'calm', 2); wifeNextAct(); }
+      break;
+    }
+  }
+}
+function syncWife(dt, t){
+  const g = wife.group, p = WF.pose, sw = Math.sin(WF.phase);
+  let legs = 0, armL = 0, armR = 0, tilt = 0, y = WF.climb ? WF.climbY : WF.level ? Y2 : 0;
+  if (p === 'walk'){ legs = sw*.5; armL = -sw*.4; armR = sw*.4; y += Math.abs(sw)*.025; if (WF.state === 'hunt' || WF.after === 'hunt' && WF.state === 'door') armR = -1.6; }
+  if (p === 'lie'){ tilt = WF.lie.tilt; y = WF.lie.y; armL = armR = -.25; }
+  if (p === 'wash'){ armL = -1.1 + Math.sin(t*6)*.15; armR = -1.1 - Math.sin(t*6)*.15; }
+  if (p === 'swim'){ y = -.42; armL = armR = -2.2 + Math.sin(t*3)*.6; legs = Math.sin(t*3)*.3; }
+  if (p === 'beat'){ armR = -2.9 + (Math.sin(t*16) + 1)*1.1; armL = -.4; }
+  if (p === 'grab'){ armL = armR = -1.45; }
+  g.position.set(WF.x, y, WF.z); g.rotation.y = WF.a; g.rotation.x = tilt;
+  wife.legL.rotation.x = legs; wife.legR.rotation.x = p === 'walk' ? -legs : legs;
+  wife.armL.rotation.x = armL; wife.armR.rotation.x = armR;
+  wife.belt.visible = p === 'beat' || WF.state === 'hunt' || WF.after === 'hunt' && WF.state === 'door';
+  // the front door opens for her while she goes through it
+  WF.door += ((WF.state === 'door' ? 1 : 0) - WF.door)*Math.min(1, dt*6);
+
+  const bub = $('wbubble');
+  if (wbubbleT > 0){ wbubbleT -= dt; if (wbubbleT <= 0) bub.classList.remove('on'); }
+  if (bub.classList.contains('on')){
+    tmpV.set(WF.x, y + 2.15, WF.z).project(camera);
+    if (!wifeNear() || (state !== 'play' && state !== 'wcaught') || tmpV.z > 1) bub.style.left = '-999px';
+    else { bub.style.left = clamp((tmpV.x*.5 + .5)*innerWidth, 90, innerWidth - 90) + 'px'; bub.style.top = clamp((-tmpV.y*.5 + .5)*innerHeight, 70, innerHeight - 30) + 'px'; }
+  }
 }
 /* ---- Makar brain: plays танчики in headphones, sometimes fetches огурцы, chases you if he spots you ---- */
 let mbubbleT = 0;
@@ -5160,9 +5625,9 @@ function syncMakar(dt, t){
   // the lid of the люк is up while you are downstairs; the sky light is shut out down there
   hatch.open += ((P.cellar || state === 'transit' ? 1 : 0) - hatch.open)*Math.min(1, dt*5);
   hatch.pivot.rotation.x = -hatch.open*1.9;
-  hemi.intensity = P.cellar ? .3 : .85;
+  hemi.intensity = P.cellar ? .3 : SKY.hemi;
   if (rgb.visible === !!P.cellar){ rgb.visible = !P.cellar; for (const l of cellarLights) l.visible = !!P.cellar; }   // flips during the fade on the stairs
-  sunLight.intensity = P.cellar ? 0 : 2.6;   // the big cellar reaches past the sun's shadow map, so the sun is simply off down there
+  sunLight.intensity = P.cellar ? 0 : SKY.sun;   // the big cellar reaches past the sun's shadow map, so the sun is simply off down there
   // his speech bubble
   const bub = $('mbubble');
   if (bub.classList.contains('on')){
@@ -5308,7 +5773,7 @@ function syncBron(dt, t){
   const floorY = B.climb ? B.climbY : B.level ? Y2 : 0;
   g.rotation.y = B.a;
   const pose = B.pose;
-  const moving = pose === 'walk' && (B.state === 'walk' || B.state === 'chase' || B.state === 'suspicious');
+  const moving = pose === 'walk' && (B.state === 'walk' || B.state === 'chase' || B.state === 'suspicious' || B.state === 'belted');
   // the selfie-stick camera comes out only for the room tour
   bron.stick.visible = B.state === 'task' && B.task === 'vlog';
   bron.recTag.visible = bron.stick.visible || pose === 'type';
@@ -5329,6 +5794,8 @@ function syncBron(dt, t){
     armL -= k*.3; armR -= k*.3;
   }
   if (pose === 'vlog'){ armL = Math.sin(t*3)*.5 - .3; }
+  if (pose === 'wash'){ armL = -1.15 + Math.sin(t*6)*.15; armR = -1.15 - Math.sin(t*6)*.15; }
+  if (B.state === 'belted'){ armL = -2.6 + Math.sin(t*11)*.4; armR = -2.6 - Math.sin(t*11)*.4; }   // hands up, «всё, всё!»
   if (pose === 'film' || pose === 'vlog' || bron.stick.visible) armR = pose === 'vlog' ? -2.1 : -1.45;
   bron.legL.rotation.x = pose === 'walk' ? legs : legs; bron.legR.rotation.x = pose === 'walk' ? -legs : legs;
   if (vac.carried){ armL = armR = -1.15; }   // both hands on the vacuum
@@ -5355,7 +5822,8 @@ function syncWorld(dt, t){
   // interior doors swing open for whoever walks up to them
   for (const d of interiorDoors){
     const pNear = !P.hidden && (state === 'play') && P.level === d.lvl && Math.hypot(P.x - d.cx, P.z - d.cz) < 1.5;
-    const bNear = B.level === d.lvl && !B.climb && Math.hypot(B.x - d.cx, B.z - d.cz) < 1.5;
+    const bNear = B.level === d.lvl && !B.climb && Math.hypot(B.x - d.cx, B.z - d.cz) < 1.5
+      || !WF.outside && WF.level === d.lvl && !WF.climb && Math.hypot(WF.x - d.cx, WF.z - d.cz) < 1.5;   // his wife opens them too
     const wasClosed = d.hold <= 0;
     if (pNear || bNear){ d.hold = 1.4; if (wasClosed && state === 'play') sfx.door(Math.max(0, 1 - Math.hypot(d.cx - P.x, d.cz - P.z)/10)); }
     else d.hold -= dt;
@@ -5377,7 +5845,7 @@ function syncWorld(dt, t){
   }
   // front door
   if (doorOpen) frontDoor.open = Math.min(1, frontDoor.open + dt*1.5);
-  frontDoor.pivot.rotation.y = -frontDoor.open*1.5;
+  frontDoor.pivot.rotation.y = -Math.max(frontDoor.open, WF.door)*1.5;
   const nearGate = doorOpen && Math.hypot(P.x - YARD.x1, P.z - (GATE.z1 + GATE.z2)/2) < 2.2;
   gateLeaf.open += ((nearGate || state === 'winning' || (state === 'slip' && slipT > SLIP.a) || state === 'cops' ? 1 : 0) - gateLeaf.open)*Math.min(1, dt*4);
   gateLeaf.pivot.rotation.y = gateLeaf.open*1.3;
@@ -5443,6 +5911,10 @@ function updateCamera(dt, t){
     const ty = Math.atan2(-hx, -hz), tp = Math.atan2(hy, Math.hypot(hx, hz));
     yaw = turnTo(yaw, ty, dt*6); pitch += (tp - pitch)*Math.min(1, dt*6);
   }
+  if (state === 'wcaught'){
+    const hx = WF.x - P.x, hz = WF.z - P.z, hy = 1.8 - P.eye;
+    yaw = turnTo(yaw, Math.atan2(-hx, -hz), dt*6); pitch += (Math.atan2(hy, Math.hypot(hx, hz)) - pitch)*Math.min(1, dt*6);
+  }
   if (state === 'mcaught'){
     const hx = MK.x - P.x, hz = MK.z - P.z, hy = 2.0 - P.eye;
     yaw = turnTo(yaw, Math.atan2(-hx, -hz), dt*6); pitch += (Math.atan2(hy, Math.hypot(hx, hz)) - pitch)*Math.min(1, dt*6);
@@ -5497,13 +5969,15 @@ function updateHud(d, dt){
   else if (B.state === 'chase'){ text = 'гонится за тобой!'; cls = 'danger'; }
   else if (B.state === 'investigate'){ text = { music:'идёт выключать музыку в туалете', flush:'идёт на звук смыва', spaghetti:'бежит на кухню: спагетти!', dog:'идёт на лай Бобика', lizard:'идёт на чавканье ящерки', makar:'идёт на крик Макара', pool:'идёт на крик Макара' }[B.noise ? B.noise.kind : 'flush']; cls = 'warn'; }
   else if (B.state === 'vacuum'){ text = vac.carried ? 'несёт пылесос на базу' : 'бежит выключать пылесос'; cls = 'warn'; }
+  else if (B.state === 'belted') text = 'получает ремнём от жены';
   else { text = 'ищет тебя'; cls = 'warn'; }
   if (P.cellar){
     text = { game:'играет в танчики', snack:'идёт за огурцами', return:'возвращается к игре', suspicious:'что-то услышал…', chase:'гонится за тобой!', search:'ищет тебя',
       toDoor:'идёт купаться', toPool:'идёт к бассейну', toWork:'идёт к золотому ПК', work:'работает за золотым ПК', swim:'купается в бассейне', fromPool:'возвращается в подвал' }[MK.state];
     cls = MK.state === 'chase' ? 'danger' : MK.state === 'suspicious' || MK.state === 'search' ? 'warn' : '';
   }
-  st.querySelector('.label').textContent = P.cellar ? 'Макар' : 'Бронислав';
+  if (!P.cellar && WF.state === 'chase'){ text = 'гонится за тобой!'; cls = 'danger'; }
+  st.querySelector('.label').textContent = P.cellar ? 'Макар' : !P.cellar && WF.state === 'chase' ? 'Жена' : 'Бронислав';
   $('statusText').textContent = text;
   st.className = 'status plate ' + cls;
   const eye = $('eye'), meter = P.cellar ? MK.meter : B.meter;
@@ -5511,7 +5985,8 @@ function updateHud(d, dt){
   eye.classList.toggle('hot', meter > .6);
   $('eyeFill').style.transform = `scaleX(${meter})`;
   const danger = P.cellar ? (MK.state === 'chase' ? clamp(1.2 - Math.hypot(MK.x - P.x, MK.z - P.z)/8, .35, 1) : MK.meter*.6)
-    : B.state === 'chase' ? clamp(1.2 - d/12, .35, 1) : B.meter*.6;
+    : Math.max(B.state === 'chase' ? clamp(1.2 - d/12, .35, 1) : B.meter*.6,
+               WF.state === 'chase' ? clamp(1.2 - Math.hypot(WF.x - P.x, WF.z - P.z)/8, .35, 1) : WF.meter*.6);
   $('vignette').style.opacity = (danger*.9).toFixed(3);
   hbT -= dt;
   if (hbT <= 0 && danger > .1){ sfx.heart(.3 + danger*.6); hbT = 1.1 - danger*.7; }
@@ -5545,12 +6020,13 @@ function frame(){
   T += dt;
   let d = 99;
   if (!spawnOpen){ updateDog(dt, T); updateLizard(dt, T); updateVac(dt, T); }
-  if (state === 'play'){ if (!spawnOpen){ updatePlayer(dt); if (state === 'play') d = updateBron(dt); if (state === 'play') updateMakar(dt); } updateHud(d, dt);
+  if (state === 'play'){ if (!spawnOpen){ updatePlayer(dt); if (state === 'play') d = updateBron(dt); if (state === 'play') updateMakar(dt); if (state === 'play') updateWife(dt); } updateHud(d, dt);
     if (state === 'play' && ragTrap.set && !B.level && !B.climb && Math.abs(B.x - RAG.x) < .75 && Math.abs(B.z - RAG.z) < .42) startSlip();
     if (state === 'play' && gunTrap.set && B.seen && !B.level && !B.climb && B.z > 5.1 && B.z < 6.9) startCops(); }
-  else if (state === 'menu'){ updateBron(dt); }
+  else if (state === 'menu'){ updateBron(dt); updateWife(dt); }
   else if (state === 'caught'){ caughtT -= dt; if (caughtT <= 0){ if (catches >= maxCatches()) endRun(1); else startRespawn(); } }
   else if (state === 'mcaught'){ caughtT -= dt; if (caughtT <= 0){ if (catches >= maxCatches()) endRun(9); else startRespawn(true); } }
+  else if (state === 'wcaught'){ caughtT -= dt; if (caughtT <= 0){ if (catches >= maxCatches()) endRun(20); else startRespawn(false, true); } }
   else if (state === 'cellarOut'){ outT -= dt; if (outT <= 0) endRun(MK.chased ? 10 : 11); }
   else if (state === 'waterOff'){ waterT -= dt; if (waterT <= 0) endRun(12); }
   else if (state === 'radiation'){
@@ -5604,6 +6080,7 @@ function frame(){
   if (mbubbleT > 0){ mbubbleT -= dt; if (mbubbleT <= 0) $('mbubble').classList.remove('on'); }
   syncBron(dt, T);
   syncMakar(dt, T);
+  syncWife(dt, T);
   syncWorld(dt, T);
   if ((++shadowTick) % 6 === 0 && !P.cellar) renderer.shadowMap.needsUpdate = true;   // only the people and the car move
   updateCamera(dt, T);
@@ -5630,7 +6107,7 @@ function zoneVisibility(){
 }
 function bakeStatic(){
   scene.updateMatrixWorld(true);
-  const live = new Set([soup.g, fridge.g, bron.group, makar.group, dog.g, carGroup, bbw.group, moto.group, amb.group, crew.group, copVan.group, copCrew.group, copTalk, ragTrap.g, gunTrap.g, slipStars, bbwKeyObj, motoKeyObj, liz.g, liz.jar, liz.tongue, vac.g, keyObj, fireKeyObj, elecKeyObj, carKeyObj, crowObj, noteMesh,
+  const live = new Set([soup.g, fridge.g, bron.group, makar.group, wife.group, dog.g, carGroup, bbw.group, moto.group, amb.group, crew.group, copVan.group, copCrew.group, copTalk, ragTrap.g, gunTrap.g, slipStars, bbwKeyObj, motoKeyObj, liz.g, liz.jar, liz.tongue, vac.g, keyObj, fireKeyObj, elecKeyObj, carKeyObj, crowObj, noteMesh,
     briefsOnDetector, frontDoor.pivot, gateLeaf.pivot, toiletDoor.pivot, firePanel.pivot, elecPanel.pivot, elecPanel.main, hatch.pivot,
     secret.pivot, secret.boards, secret.fallen, cel.valve, cel.bolt, fun.swing, fun.ring, fun.water, spagPack, house.userData.pendulum, house.userData.strip,
     ...PICKUPS.map(p => p.g), ...wardrobes.map(w => w.group), ...interiorDoors.map(d => d.pivot), ...(yard.userData.clothes || []),
@@ -5661,8 +6138,9 @@ function bakeStatic(){
   // moving things that move as one piece (a door leaf, a wardrobe, a limb): weld their parts in their own space
   const parts = [...interiorDoors.map(d => d.pivot), frontDoor.pivot, gateLeaf.pivot, toiletDoor.pivot, carGroup, firePanel.pivot, elecPanel.pivot, hatch.pivot,
     secret.pivot, secret.boards, secret.fallen, fun.swing, bbw.group, moto.group, ...PICKUPS.map(p => p.g), ...wardrobes.flatMap(w => [w.group, ...w.doors.map(d => d.pivot)]),
-    bron.group, bron.legL, bron.legR, bron.armL, bron.armR, makar.group, makar.legL, makar.legR, makar.armL, makar.armR, liz.g, liz.jar, dog.g].filter(Boolean);
-  const own = new Set([...live, ...parts, bron.stick, bron.gun, bron.spag, ...bron.halves, makar.pad, ...liz.jarBugs, ...liz.terrBugs,
+    bron.group, bron.legL, bron.legR, bron.armL, bron.armR, makar.group, makar.legL, makar.legR, makar.armL, makar.armR,
+    wife.group, wife.legL, wife.legR, wife.armL, wife.armR, liz.g, liz.jar, dog.g].filter(Boolean);
+  const own = new Set([...live, ...parts, wife.belt, bron.stick, bron.gun, bron.spag, ...bron.halves, makar.pad, ...liz.jarBugs, ...liz.terrBugs,
     liz.yawG, liz.body, liz.head, liz.lickTxt, dog.head, dog.jaw, dog.tail, dog.woof].filter(Boolean));
   const keep = new Set([bron.eyeMat, makar.eyeMat]);
   for (const root of parts){
@@ -5720,3 +6198,4 @@ toMenu();
 frame();
 })();
 </script>
+<script src="install.js" data-app="bronislav" data-name="Побег от Бронислава"></script>
