@@ -221,6 +221,10 @@ h2.good{color:var(--safe)}
 .ap h2{margin:0 0 4px;font:800 20px/1 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
 .ap-logo{width:36px;height:36px;flex:none}
 .ap-ico{width:1.25em;height:1.25em;vertical-align:-.3em;margin-right:6px}
+/* in a run the admin panel opens from its logo alone, like the button under the pause in «Побег от блогера» */
+#adminGameBtn{pointer-events:auto;align-self:flex-end;width:52px;height:52px;padding:4px;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#adminGameBtn svg{width:100%;height:100%;display:block}
+#adminGameBtn:hover svg,#adminGameBtn:focus-visible svg{transform:scale(1.08)}
 .ap-pick{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .ap-pick:has(> span){grid-template-columns:110px 1fr auto}
 .ap-pick > span,.ap-tog > span,.ap-slide > span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;text-align:right}
@@ -354,7 +358,7 @@ h2.good{color:var(--safe)}
   <div class="status plate" id="status"><span class="label">Бронислав</span><b id="statusText">сидит за компьютером</b></div>
   <button id="mute" class="plate" type="button">Звук: вкл</button>
   <button id="spawnBtn" class="plate" type="button" hidden>Спавн объектов (B)</button>
-  <button id="adminGameBtn" class="plate" type="button" hidden><svg class="ap-ico" aria-hidden="true"><use href="#adminLogo"/></svg>Админ (P)</button>
+  <button id="adminGameBtn" type="button" hidden aria-label="Админ-панель" title="Админ-панель"><svg aria-hidden="true"><use href="#adminLogo"/></svg></button>
 </div>
 <div class="hud" id="eye">
   <svg viewBox="0 0 38 24" aria-hidden="true"><path d="M2 12C8 3 30 3 36 12C30 21 8 21 2 12Z" fill="none" stroke="#f0e4ce" stroke-width="2.4"/><circle cx="19" cy="12" r="5" fill="#f0e4ce"/></svg>
