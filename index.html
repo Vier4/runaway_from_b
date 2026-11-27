@@ -134,6 +134,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 #btnUp{right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(104px + env(safe-area-inset-bottom,0px));width:60px;height:60px}
 #btnDown{right:calc(196px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:60px;height:60px}
 #btnRun{right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:68px;height:68px}
+#btnFire{right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(206px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border-color:#ff8a3a}
 #btnCrouch{right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:68px;height:68px}
 
 /* ---------- screens ---------- */
@@ -214,11 +215,29 @@ h2.good{color:var(--safe)}
 .cheats button small{color:var(--muted);font-size:12px}
 .cheats button[aria-pressed="true"]{border-color:var(--safe);box-shadow:inset 0 0 0 1px var(--safe)}
 .cheats button[aria-pressed="true"] span::after{content:"вкл";background:rgba(82,224,142,.18);color:var(--safe)}
+.orders-h{margin:4px 0 -6px;font-family:var(--display);font-weight:400;font-size:20px;color:var(--lamp)}
+.orders{display:flex;flex-wrap:wrap;gap:8px}
+.orders button{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--plate);font-size:14px}
+.orders button.done{border-color:var(--safe);box-shadow:inset 0 0 0 1px var(--safe)}
 .danger-btn{border-color:rgba(255,59,47,.45);color:#ff8a80}
 #adminTag{display:none;align-self:flex-start;padding:3px 10px;font-family:var(--display);font-size:12px;letter-spacing:.08em;color:var(--safe);border-color:rgba(82,224,142,.45)}
 #adminTag.on{display:block}
 #fade{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--night);opacity:0;pointer-events:none;transition:opacity .45s;text-align:center}
 #fade.on{opacity:1}
+/* rewards for watching a BM ad, and the ad player itself */
+.bm-badge{display:inline-block;padding:0 7px;border-radius:6px;background:#1c3aa8;color:#fff;font-family:var(--display);letter-spacing:.06em}
+.rewards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rewards li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--plate)}
+.rewards svg{flex:none;width:44px;height:44px}
+.rewards div{flex:1;min-width:0}
+.rewards b{display:block;font-size:17px}
+.rewards p{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rewards .got{color:var(--safe);font-weight:600;white-space:nowrap}
+.rewards .go{flex:none;padding:10px 16px;font-size:15px}
+#adPlayer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(5,6,14,.94)}
+#adPlayer[hidden]{display:none}
+#adPlayer canvas{width:min(100%,960px);height:auto;aspect-ratio:16/9;border-radius:12px;background:#0b1440}
+.ad-top{width:min(100%,960px);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--chalk)}
 #slipVideo{position:fixed;inset:0;z-index:8;pointer-events:none}
 #slipVideo[hidden]{display:none}
 #slipVideo i{position:absolute;left:0;right:0;height:11vh;background:#000}
@@ -305,6 +324,7 @@ h2.good{color:var(--safe)}
   <div class="status plate" id="status"><span class="label">Бронислав</span><b id="statusText">сидит за компьютером</b></div>
   <button id="mute" class="plate" type="button">Звук: вкл</button>
   <button id="spawnBtn" class="plate" type="button" hidden>Спавн объектов (B)</button>
+  <button id="adminGameBtn" class="plate" type="button" hidden>Админ (P)</button>
 </div>
 <div class="hud" id="eye">
   <svg viewBox="0 0 38 24" aria-hidden="true"><path d="M2 12C8 3 30 3 36 12C30 21 8 21 2 12Z" fill="none" stroke="#f0e4ce" stroke-width="2.4"/><circle cx="19" cy="12" r="5" fill="#f0e4ce"/></svg>
@@ -321,6 +341,7 @@ h2.good{color:var(--safe)}
 <button class="tbtn" id="btnAct" type="button" hidden>ДЕЙСТВИЕ</button>
 <button class="tbtn" id="btnRun" type="button" hidden>БЕГ</button>
 <button class="tbtn" id="btnCrouch" type="button" hidden>ПРИСЕСТЬ</button>
+<button class="tbtn" id="btnFire" type="button" hidden>ОГОНЬ</button>
 <button class="tbtn" id="btnUp" type="button" hidden>ВВЕРХ</button>
 <button class="tbtn" id="btnDown" type="button" hidden>ВНИЗ</button>
 <button class="tbtn" id="btnLand" type="button" hidden>СЕСТЬ</button>
@@ -341,9 +362,25 @@ h2.good{color:var(--safe)}
       <button class="ghost" id="timeBtn" type="button" aria-pressed="false">Время: день</button>
       <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/20</span></button>
       <button class="ghost" id="adminBtn" type="button" hidden>Админ-панель</button>
+      <button class="ghost" id="adsBtn" type="button">Награды за рекламу</button>
     </div>
   </div>
 </section>
+
+<section class="screen" id="adsScreen" hidden>
+  <div class="card">
+    <div class="eyebrow">реклама за награды</div>
+    <h2>Награды за рекламу</h2>
+    <p class="lede">Посмотри короткую рекламу, и предмет будет у тебя в каждом забеге.</p>
+    <ul class="rewards" id="rewardsList"></ul>
+    <div class="row"><button class="ghost" id="adsBack" type="button">Назад</button></div>
+  </div>
+</section>
+<div id="adPlayer" hidden>
+  <div class="ad-top"><span><span class="bm-badge" id="adBrand">BM</span> Реклама</span><span id="adCount"></span></div>
+  <canvas id="adCanvas" width="640" height="360"></canvas>
+  <div class="row"><button class="go" id="adClose" type="button" hidden>Забрать награду</button><button class="ghost" id="adSkip" type="button" hidden>Пропустить</button></div>
+</div>
 
 <section class="screen" id="endingsScreen" hidden>
   <div class="card">
@@ -379,6 +416,18 @@ h2.good{color:var(--safe)}
 </section>
 
 <div id="slipVideo" hidden><i></i><i></i><span id="slipPlace"></span><p id="slipCaption"></p></div>
+<section class="screen" id="adminGame" hidden>
+  <div class="card">
+    <div class="eyebrow"><span class="rec">● ADMIN</span> · игра на паузе</div>
+    <h2>Админ-панель</h2>
+    <div class="cheats" id="cheatsGame"></div>
+    <h3 class="orders-h">Бронислав</h3><div class="orders" id="ordersB"></div>
+    <h3 class="orders-h">Макар</h3><div class="orders" id="ordersM"></div>
+    <h3 class="orders-h">Жена</h3><div class="orders" id="ordersW"></div>
+    <p class="hint" id="orderNote" aria-live="polite">Выбери, кому что сделать. Приказы выполняются, как только игра продолжится.</p>
+    <div class="row"><button class="go" id="adminResume" type="button">ПРОДОЛЖИТЬ ИГРУ</button></div>
+  </div>
+</section>
 <div id="fade" aria-live="polite"><strong id="fadeTitle">Попытка 2 из 3</strong><p id="fadeText"></p></div>
 
 <section class="screen" id="spawnMenu" hidden>
@@ -488,6 +537,9 @@ const INV_DEFS = {
   gun:   { name:'Пистолет',             short:'Пистолет', icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24v7H17l-2 3h-3l-2 9H5l2-12H4z" fill="#2a2a2e" stroke="#8a8f96" stroke-width="1.3" stroke-linejoin="round"/></svg>' },
   pear:  { name:'Груша',                short:'Груша',    icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c3 0 4 3 4 6 0 3 5 5 5 10 0 4-4 6-9 6s-9-2-9-6c0-5 5-7 5-10 0-3 1-6 4-6z" fill="#c8d040" stroke="#7a8420" stroke-width="1.3"/><path d="M16 8V3" stroke="#5a3a1a" stroke-width="2" stroke-linecap="round"/><path d="M17 6c2-3 5-3 7-2-1 3-4 4-7 2z" fill="#4f9a32"/></svg>' },
   energy:{ name:'Энергетик',            short:'Энергетик',icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="4" width="14" height="25" rx="3" fill="#141416" stroke="#8a8f96" stroke-width="1.3"/><rect x="11" y="2.5" width="10" height="3" rx="1" fill="#c9ced3"/><path d="M18 8l-6 10h4l-2 8 7-11h-4z" fill="#7dff3a"/></svg>' },
+  blaster:{ name:'Бластер',              short:'Бластер',  icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h20l3 3h3v4h-3l-2 2H14l-2 8H7l2-8H3z" fill="#ff8a3a" stroke="#7a3a10" stroke-width="1.3" stroke-linejoin="round"/><rect x="6" y="13" width="12" height="3" rx="1.5" fill="#2f6fd8"/><circle cx="27" cy="16" r="1.6" fill="#ffd23a"/></svg>' },
+  rccar: { name:'Машинка на пульте',     short:'Машинка',  icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 19l3-6h14l4 6h3v5H4z" fill="#ff6a00" stroke="#7a3a10" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 14h9l2 4H9z" fill="#1d2a3a"/><circle cx="9" cy="24" r="3" fill="#18181a"/><circle cx="23" cy="24" r="3" fill="#18181a"/><path d="M25 13V4" stroke="#8a8f96" stroke-width="1.4"/></svg>' },
+  rcremote:{ name:'Пульт от машинки',    short:'Пульт',    icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="12" width="22" height="14" rx="4" fill="#2a2a2e" stroke="#8a8f96" stroke-width="1.3"/><circle cx="11" cy="19" r="3" fill="#555a60"/><circle cx="21" cy="19" r="3" fill="#555a60"/><path d="M23 12V3" stroke="#8a8f96" stroke-width="1.4"/><circle cx="23" cy="3" r="1.6" fill="#ff2d4f"/></svg>' },
   crowbar:{ name:'Лом',                 short:'Лом',      icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 27L24 6" stroke="#c81e16" stroke-width="3.4" stroke-linecap="round"/><path d="M24 6c3-2 6 0 4 3" fill="none" stroke="#c81e16" stroke-width="3" stroke-linecap="round"/><path d="M7 27l-3 1" stroke="#c81e16" stroke-width="3" stroke-linecap="round"/></svg>' },
   money: { name:'Сто рублей',          short:'100 ₽',    icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="9" width="27" height="14" rx="2" fill="#c7b37c" stroke="#6a5a2a" stroke-width="1.4"/><circle cx="9" cy="16" r="3.4" fill="none" stroke="#6a5a2a" stroke-width="1.2"/><text x="21" y="19.5" font-size="9" text-anchor="middle" fill="#3a3010" font-family="sans-serif" font-weight="700">100</text></svg>' },
 };
@@ -3172,11 +3224,11 @@ function updateVac(dt, t){
 }
 // things lying around that you can pocket; they just go into the inventory
 const PICKUPS = [];
-function pickup(id, x, y, z, build){
+function pickup(id, x, y, z, build, lvl = 0){
   const g = grp(scene, x, y, z); build(g);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:C(0xffffff), transparent:true, opacity:.28, blending:THREE.AdditiveBlending, depthWrite:false }));
   glow.scale.set(.35, .35, 1); g.add(glow);
-  PICKUPS.push({ id, x, y, z, g, glow, taken:false });
+  PICKUPS.push({ id, x, y, z, g, glow, taken:false, lvl });
 }
 pickup('remote', 8.2, .78, 2.22, g => {
   const r = rbox(g, 0, .008, 0, .05, .016, .17, M(0x1c1c20, { rough:.4, env:.9 }), .008); r.rotation.y = .5;
@@ -3257,6 +3309,30 @@ function buildPistol(g){
   rbox(g, 0, -.04, -.03, .027, .11, .04, M(0x2a2622, { rough:.7 }), .006).rotation.x = -.25;
 }
 pickup('gun', -3.1, .05, 8.0, g => { buildPistol(g); g.rotation.set(0, .7, Math.PI/2); });
+// машинка на пульте: an orange RC car on the floor of Bronislav's bedroom; its remote lies somewhere downstairs
+function buildRcCar(g){
+  const body = M(0xff6a00, { rough:.3, env:1 }), black = M(0x18181a, { rough:.6 });
+  rbox(g, 0, .07, 0, .26, .07, .42, body, .03);
+  rbox(g, 0, .125, -.03, .18, .06, .2, M(0x1d2a3a, { rough:.1, env:1.4 }), .02);
+  rbox(g, 0, .13, -.2, .24, .015, .06, black, .006);   // spoiler
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]){ const w = cyl(g, sx*.14, .045, sz*.14, .045, .045, .04, black, 12); w.rotation.z = Math.PI/2; }
+  cyl(g, .09, .25, -.16, .004, .004, .26, mat.steel, 4);   // antenna
+  const sticker = new THREE.Mesh(new THREE.CircleGeometry(.04, 16), M(0x111111, { rough:.5 })); sticker.rotation.x = -Math.PI/2; sticker.position.set(0, .106, .1); g.add(sticker);
+}
+pickup('rccar', 11.0, Y2 + .01, 3.6, g => { buildRcCar(g); g.rotation.y = .6; }, 1);
+pickup('rcremote', 4.6, .92, 11.55, g => {
+  rbox(g, 0, .015, 0, .14, .03, .09, M(0x2a2a2e, { rough:.4 }), .012);
+  for (const s of [-1, 1]) cyl(g, s*.035, .04, 0, .008, .008, .03, M(0x555a60, { rough:.5 }), 8);
+  cyl(g, .055, .09, -.03, .003, .003, .15, mat.steel, 4);
+  g.rotation.y = -.4;
+});
+const RC_REMOTE_SPOTS = [{ x:4.6, y:.92, z:11.55 }, { x:15.6, y:.755, z:.3 }];   // the kitchen worktop, the far end of the studio desk (clear of the soup, the sausage and the energy drink)
+// the car that drives: same model, moved by the house's navigation like a little person
+const rc = { g:grp(scene), on:false, x:0, z:0, a:0, level:0, climb:null, phase:0, field:null, fieldCell:-1, fieldAge:0, t:0, goal:null, retargetT:0, buzzT:0 };
+buildRcCar(rc.g); rc.g.visible = false;
+// foam darts for the blaster
+const dartGeoBody = new THREE.CylinderGeometry(.012, .012, .1, 8), dartGeoTip = new THREE.SphereGeometry(.016, 8, 6);
+const dartBody = M(0xff8a3a, { rough:.8 }), dartTip = M(0x2f6fd8, { rough:.6 });
 // тряпка: hangs over the rim of the bath, dry; wet it there and leave it by the door of Bronislav's студия
 pickup('rag', 12.18, .585, 9.0, g => {
   const cloth = M(0xc9bda0, { map:fabricTex, rough:1 });
@@ -3986,12 +4062,15 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') toggleMute();
   if (state === 'play' && !e.repeat){
     if (e.code === 'KeyE') doAction();
+    if (e.code === 'KeyF') fireBlaster();
+    if (e.code === 'KeyP' && adminUnlocked()){ openAdminGame(); return; }   // or the same press would shut it again below
     if (e.code === 'KeyC' || e.code === 'ControlLeft') { crouchToggle = !crouchToggle; }
   }
   if (e.code === 'KeyL' && state === 'play') landing = true;
   if (e.code === 'KeyB' && state === 'play' && !e.repeat){ spawnOpen ? closeSpawn() : openSpawn(); }
   if (e.code === 'Escape' && spawnOpen) closeSpawn();
-  if ((e.code === 'Enter') && (state === 'menu' || state === 'over' || state === 'won') && $('endingsScreen').hidden && $('adminScreen').hidden && document.activeElement?.tagName !== 'BUTTON') startRun();
+  if ((e.code === 'Escape' || e.code === 'KeyP') && adminGameOpen && !e.repeat && state === 'adminPause'){ e.preventDefault(); closeAdminGame(); }
+  if ((e.code === 'Enter') && (state === 'menu' || state === 'over' || state === 'won') && $('endingsScreen').hidden && $('adminScreen').hidden && $('adsScreen').hidden && $('adPlayer').hidden && document.activeElement?.tagName !== 'BUTTON') ($('startScreen').hidden ? startRun : startWithAd)();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; runHeld = actHeld = false; dragLook = false; });
@@ -4006,6 +4085,7 @@ document.addEventListener('mousemove', e => {
 });
 canvas.addEventListener('mousedown', e => {
   if (state !== 'play' || isTouch) return;
+  if (document.pointerLockElement === canvas && inv.includes('blaster')){ fireBlaster(); return; }
   dragLook = true;
   try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (err) {}
 });
@@ -4038,6 +4118,7 @@ for (const [id, set] of [['btnUp', v => upHeld = v], ['btnDown', v => downHeld =
   for (const ev of ['pointerup','pointercancel']) b.addEventListener(ev, () => { set(false); b.classList.remove('on'); });
 }
 bAct.addEventListener('pointerdown', e => { actHeld = true; bAct.classList.add('on'); doAction(); });
+$('btnFire').addEventListener('pointerdown', e => { e.preventDefault(); fireBlaster(); });
 for (const ev of ['pointerup','pointercancel','pointerleave']) bAct.addEventListener(ev, () => { actHeld = false; bAct.classList.remove('on'); });
 bRun.addEventListener('pointerdown', e => { runHeld = true; bRun.classList.add('on'); bRun.setPointerCapture(e.pointerId); });
 for (const ev of ['pointerup','pointercancel']) bRun.addEventListener(ev, () => { runHeld = false; bRun.classList.remove('on'); });
@@ -4084,13 +4165,81 @@ function adminUnlocked(){ const have = openedEndings(); return ENDINGS.every(e =
 function cheat(k){ return CHEATS[k] && adminUnlocked(); }
 function anyCheat(){ return adminUnlocked() && Object.values(CHEATS).some(Boolean); }
 function saveCheats(){ try { localStorage.setItem('pobeg-admin', JSON.stringify(CHEATS)); } catch (e) {} }
-function syncCheats(){ document.querySelectorAll('#cheats button').forEach(b => b.setAttribute('aria-pressed', !!CHEATS[b.dataset.c])); }
+function syncCheats(){ document.querySelectorAll('#cheats button, #cheatsGame button').forEach(b => b.setAttribute('aria-pressed', !!CHEATS[b.dataset.c])); }
 let adminFrom = 'startScreen';
 function showAdmin(from){
   if (!adminUnlocked()) return;
   syncCheats(); adminFrom = from;
   $(from).hidden = true; $('adminScreen').hidden = false; $('adminPlay').focus();
 }
+/* ---- the admin panel inside a run: cheats on and off, and orders for Bronislav, Makar and his wife. P, the «Админ» button or Start on a gamepad ---- */
+$('cheatsGame').innerHTML = $('cheats').innerHTML;
+const ORDERS = {
+  B: [['computer', 'Сесть за компьютер'], ['spaghetti', 'Ломать спагетти на кухне'], ['toilet', 'Пойти в туалет'], ['vlog', 'Снимать влог в зале'],
+      ['snack', 'Пойти к холодильнику'], ['bedroom2', 'Переодеться наверху'], ['props', 'Снимать на зелёном фоне'], ['door', 'Проверить входную дверь'], ['dishes', 'Мыть посуду']],
+  M: [['game', 'Играть в танчики'], ['snack', 'Сходить за огурцами'], ['work', 'Работать за золотым ПК'], ['swim', 'Пойти купаться в бассейн'], ['home', 'Вернуться в подвал']],
+  W: [['bed', 'Лежать и смотреть iTUBE'], ['dishes', 'Мыть посуду'], ['lounger', 'Загорать на лежаке'], ['swim', 'Купаться в бассейне'],
+      ['ask', 'Позвать Бронислава мыть посуду'], ['belt', 'Отлупить Бронислава ремнём']],
+};
+function renderOrders(){
+  for (const who of ['B', 'M', 'W']) $('orders' + who).innerHTML = ORDERS[who].map(([k, label]) => `<button type="button" data-who="${who}" data-k="${k}">${label}</button>`).join('');
+}
+function orderBron(k){
+  standUp(); vac.carried = false;
+  Object.assign(B, { task:k, taskT:rand(...TASKS[k].dur), state:'walk', pose:'walk', meter:0, noise:null, hideSeen:null });
+}
+function orderMakar(k){
+  if (MK.outside){   // out in the yard he can only finish his swim and come back
+    if (k === 'home' || k !== 'swim'){ if (MK.state === 'swim') MK.swimT = 0; return 'Макар на улице: он доплывёт и вернётся в подвал'; }
+    return 'Макар и так купается';
+  }
+  makarStand(); MK.meter = 0;
+  if (k === 'game' || k === 'home') MK.state = 'return';
+  else if (k === 'snack'){ MK.state = 'snack'; MK.grabT = 0; }
+  else if (k === 'work'){ MK.state = 'toWork'; MK.workT = rand(20, 30); }
+  else if (k === 'swim'){ MK.state = 'toDoor'; MK.tripT = 300; }
+}
+function orderWife(k){
+  if (k === 'ask' || k === 'belt'){ WF.order = k; return; }
+  const A = WIFE_ACTS[k], crossing = WF.state === 'door';
+  if (!crossing) wifeStandUp();
+  Object.assign(WF, { act:k, meter:0, replyT:0, pose:'walk', goal:{ x:A.spot[0], z:A.spot[1], lvl:A.lvl, out:!!A.out, key:'wife-' + k } });
+  if (crossing) WF.after = 'go'; else WF.state = 'go';
+}
+$('adminGame').addEventListener('click', e => {
+  const c = e.target.closest('#cheatsGame button');
+  if (c){
+    CHEATS[c.dataset.c] = !CHEATS[c.dataset.c]; saveCheats(); syncCheats();
+    if (c.dataset.c === 'key' && CHEATS.key && !hasKey) giveKey();   // the key is in your pocket right away
+    return;
+  }
+  const o = e.target.closest('.orders button'); if (!o) return;
+  const who = o.dataset.who, k = o.dataset.k, label = o.textContent;
+  const note = who === 'B' ? orderBron(k) : who === 'M' ? orderMakar(k) : orderWife(k);
+  o.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('done', b === o));
+  $('orderNote').textContent = note || `${{ B:'Бронислав', M:'Макар', W:'Жена' }[who]}: «${label.toLowerCase()}». Продолжи игру, чтобы увидеть.`;
+});
+let adminGameOpen = false;
+function openAdminGame(){
+  if (state !== 'play' || !adminUnlocked() || adminGameOpen) return;
+  if (spawnOpen) closeSpawn();
+  try { document.exitPointerLock?.(); } catch (e) {}
+  for (const k in keys) keys[k] = false;
+  runHeld = actHeld = false;
+  adminGameOpen = true; state = 'adminPause'; setHud(false);   // the HUD and its hints would sit on top of the panel
+  syncCheats(); renderOrders();
+  $('orderNote').textContent = 'Выбери, кому что сделать. Приказы выполняются, как только игра продолжится.';
+  $('adminGame').hidden = false; $('adminResume').focus();
+}
+function closeAdminGame(){
+  if (!adminGameOpen) return;
+  adminGameOpen = false; $('adminGame').hidden = true;
+  if (state === 'adminPause') state = 'play';
+  setHud(true); banner('Игра продолжается!', 'good', 1.4);
+  try { canvas.focus({ preventScroll:true }); } catch (e) {}
+}
+$('adminResume').addEventListener('click', closeAdminGame);
+$('adminGameBtn').addEventListener('click', () => adminGameOpen ? closeAdminGame() : openAdminGame());
 $('cheats').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   CHEATS[b.dataset.c] = !CHEATS[b.dataset.c]; saveCheats(); syncCheats();
@@ -4132,7 +4281,7 @@ $('diff').addEventListener('click', e => {
 });
 function toggleMute(){ muted = !muted; $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл'; if (muted && VOICE.ok) speechSynthesis.cancel(); }
 $('mute').addEventListener('click', toggleMute);
-$('goBtn').addEventListener('click', startRun);
+$('goBtn').addEventListener('click', () => startWithAd());
 $('endingsBtn').addEventListener('click', () => showEndings('startScreen'));
 function syncJoyBtn(){ $('joyBtn').textContent = 'Джойстик: ' + (joyOn ? 'вкл' : 'выкл'); $('joyBtn').setAttribute('aria-pressed', joyOn); }
 $('joyBtn').addEventListener('click', () => { joyOn = !joyOn; try { localStorage.setItem('pobeg-joy', joyOn ? 'on' : 'off'); } catch (e) {} syncJoyBtn(); });
@@ -4159,9 +4308,13 @@ function pollPad(dt){
   pad.run = b(7) || b(10); pad.act = b(0); pad.up = b(5); pad.down = b(4);
   if (edge(0)){
     if (state === 'play') doAction();
-    else if (!$('startScreen').hidden || !$('endScreen').hidden) startRun();
+    else if (!$('adPlayer').hidden){ if (!$('adClose').hidden || !$('adSkip').hidden) endAd(); }
+    else if (!$('startScreen').hidden) startWithAd();
+    else if (!$('endScreen').hidden) startRun();
   }
   if (edge(1) && state === 'play') crouchToggle = !crouchToggle;
+  if (edge(2) && state === 'play') fireBlaster();
+  if (edge(9)){ if (adminGameOpen) closeAdminGame(); else openAdminGame(); }
   if (edge(3) && state === 'play') landing = true;
   pad.prev = gp.buttons.map(x => x.pressed);
 }
@@ -4213,8 +4366,10 @@ function setHud(on){
   for (const id of ['hudTL','hudTR','cross','inv']) $(id).hidden = !on;
   const showJoy = on && (isTouch || joyOn);
   $('spawnBtn').hidden = !(on && cheat('spawn'));
+  $('adminGameBtn').hidden = !(on && adminUnlocked());
   document.body.classList.toggle('joy', showJoy);
   for (const id of ['stick','btnAct','btnRun','btnCrouch']) $(id).hidden = !showJoy;
+  $('btnFire').hidden = !(showJoy && inv.includes('blaster'));
   $('lookPad').hidden = !(on && isTouch);
   for (const id of ['btnUp','btnDown','btnLand']) $(id).hidden = !(showJoy && cheat('fly'));
   if (!on){ $('prompt').hidden = true; $('closet').hidden = true; $('eye').classList.remove('on'); }
@@ -4300,7 +4455,11 @@ function resetWorld(){
   dog.alert = 0; dog.cd = 0; dog.barking = 0;
   resetLizard(); resetVac(); resetWife();
   resetMakar(); P.cellar = false; hatch.open = 0; boltP = 0; cel.bolt.position.x = CEL.door.x + .12; valveP = 0; waterOff = false;
-  inv = []; invKey = '-'; 
+  inv = []; invKey = '-'; darts = 0; blastCd = 0;
+  if (ownedRewards().includes('blaster')){ inv.push('blaster'); darts = BLASTER.darts; }
+  { const sp = pick(RC_REMOTE_SPOTS), it = PICKUPS.find(p => p.id === 'rcremote'); it.x = sp.x; it.z = sp.z; it.y = sp.y; it.g.position.set(sp.x, sp.y, sp.z); }
+  rc.on = false; rc.g.visible = false;
+  for (const d of flying) scene.remove(d.g); flying.length = 0;
   for (const b of spagBits) house.remove(b); spagBits.length = 0; if (spagPack) spagPack.rotation.z = .15;
   flushCd = spagCd = 0; B.noise = null; stopWcMusic();
   ragTrap.set = false; ragTrap.g.visible = false; B.fall = null; bron.group.visible = true; slipStars.visible = false;
@@ -4315,7 +4474,8 @@ function resetWorld(){
   placeMotoKey();
 }
 function startRun(){
-  initAudio();
+  initAudio(); adDue = AD_EVERY; endPending = false;
+  if (adminGameOpen){ adminGameOpen = false; $('adminGame').hidden = true; }   // an ad every 3 minutes of play; a run from the main menu gets its first one sooner (startWithAd)
   if (VOICE.ok){ try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
   resetWorld();
   Object.assign(P, { x:3.0, z:3.7, crouch:false, fy:0, hidden:null, moving:false, noisy:false, bob:0, eye:1.6, cellar:false, level:0 });
@@ -4485,6 +4645,368 @@ function updateCops(dt){
   if (at(S.end - .9)){ $('fadeTitle').textContent = 'Бронислава забрала полиция!'; $('fadeText').textContent = 'Пока все смотрели на мигалки, ты спокойно выходишь на улицу.'; $('fade').classList.add('on'); }
   if (t >= S.end){ $('slipVideo').hidden = true; endRun(18); }
 }
+/* ---- бластер (a reward for watching a BM ad): foam darts; a hit leaves Bronislav dazed for 3 seconds, his wife lets you go ---- */
+const BLASTER = { darts:6, cd:.45, speed:18, range:14 };
+let darts = 0, blastCd = 0;
+const flying = [];
+function fireBlaster(){
+  if (state !== 'play' || !inv.includes('blaster') || blastCd > 0 || P.hidden || spawnOpen) return;
+  if (darts <= 0){ banner('Пули кончились', '', 1.4); blastCd = .5; return; }
+  darts--; blastCd = BLASTER.cd;
+  noise(.12, .35, 1800); tone(520, .1, .12, 'square', 160);
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const from = camera.position.clone(), floorY = P.level ? Y2 : 0;
+  // who is in the line of fire: each body is a column 0.45 m round from the floor up to 2 m
+  let hit = null, ht = BLASTER.range;
+  const targets = [];
+  if (!P.cellar && !B.climb && B.level === P.level) targets.push({ who:B, x:B.x, z:B.z });
+  if (!P.cellar && !WF.climb && WF.level === P.level) targets.push({ who:WF, x:WF.x, z:WF.z });
+  const hl2 = dir.x*dir.x + dir.z*dir.z || 1e-6;
+  for (const tg of targets){
+    const t = ((tg.x - from.x)*dir.x + (tg.z - from.z)*dir.z)/hl2;   // along the ray, to where it passes nearest the column
+    if (t <= 0 || t > ht) continue;
+    const px = from.x + dir.x*t - tg.x, pz = from.z + dir.z*t - tg.z, py = from.y + dir.y*t - floorY;
+    if (Math.hypot(px, pz) > .45 || py < 0 || py > 2.0 || !clearSight(P.x, P.z, tg.x, tg.z, false, P.level)) continue;
+    hit = tg; ht = t;
+  }
+  // a miss flies on until a wall or the floor
+  if (!hit){
+    for (let t = .25; t < ht; t += .25){
+      const x = from.x + dir.x*t, z = from.z + dir.z*t, y = from.y + dir.y*t;
+      if (y < floorY + .02 || !clearSight(P.x, P.z, x, z, false, P.level)){ ht = t; break; }
+    }
+  }
+  const g = new THREE.Group(), body = new THREE.Mesh(dartGeoBody, dartBody), tip = new THREE.Mesh(dartGeoTip, dartTip);
+  body.rotation.x = Math.PI/2; tip.position.z = .05;   // lookAt turns +z to the target g.add(body, tip); g.position.copy(from); g.lookAt(from.clone().add(dir)); scene.add(g);
+  flying.push({ g, from, to:from.clone().addScaledVector(dir, ht), t:0, dur:Math.max(.05, ht/BLASTER.speed), hit:hit && hit.who, life:1.5 });
+}
+function updateDarts(dt){
+  blastCd -= dt;
+  for (let i = flying.length - 1; i >= 0; i--){
+    const d = flying[i];
+    if (d.t < 1){
+      d.t = Math.min(1, d.t + dt/d.dur); d.g.position.lerpVectors(d.from, d.to, d.t);
+      if (d.t >= 1){ if (d.hit) dartHit(d.hit); else tone(900, .04, .06, 'sine'); }
+    } else if ((d.life -= dt) <= 0 || d.hit){ scene.remove(d.g); flying.splice(i, 1); }
+  }
+}
+function dartHit(who){
+  if (state !== 'play') return;
+  tone(260, .08, .15, 'square', 120);
+  if (who === B){
+    if (B.state === 'belted' || B.state === 'stunned') return;
+    standUp(); Object.assign(B, { state:'stunned', stunT:3, meter:0, speakT:0 });
+    say(pick(['Ай! Кто стреляет?!','Э! Это что, бластер?!','Ой! Пацаны, в меня попали!']), 2, 'angry', 2);
+    banner('Попал! Бронислав растерялся', 'good', 1.8);
+  } else {
+    if (WF.state === 'beat' || WF.state === 'door') return;
+    wifeSay(pick(['Ай! Ты чего стреляешься?!','Ой! Ну погоди у меня!']), 2, 'angry', 2);
+    if (WF.state === 'chase'){ wifeStandUp(); Object.assign(WF, { state:'stun', stunT:2.5, meter:0 }); banner('Попал! Жена Бронислава тебя отпустила', 'good', 1.8); }
+  }
+}
+/* ---- машинка на пульте: put it down with the remote in your pocket and it races off; Bronislav drops everything and chases it ---- */
+const RC = { home:{ x:11.0, z:3.6 }, battery:20, speed:2.6 };
+const RC_CHASE = ['Э! Чья машинка?! А ну стой!','Моя машинка сама поехала?!','Стоять! Ща поймаю!'];
+const RC_CAUGHT = ['Поймал! Конфискую!','Ха! Машинка теперь в моей комнате!'];
+function launchRc(){
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  navBlocked = NAV[P.level];
+  let x = P.x + fx*.9, z = P.z + fz*.9;
+  if (navBlocked[cellAt(x, z)]){ x = P.x; z = P.z; }
+  navBlocked = NAV[0];
+  inv.splice(inv.indexOf('rccar'), 1);
+  Object.assign(rc, { on:true, x, z, a:Math.atan2(fx, fz), level:P.level, climb:null, field:null, fieldCell:-1, fieldAge:0, t:RC.battery, goal:null, retargetT:0 });
+  rc.g.visible = true; tone(1200, .08, .12, 'square'); tone(1600, .08, .12, 'square');
+  banner('Машинка поехала! Бронислав услышит её жужжание', 'good', 3);
+}
+function rcHome(){
+  rc.on = false; rc.g.visible = false;
+  const it = PICKUPS.find(p => p.id === 'rccar'); it.taken = false; it.g.visible = true;
+}
+// a spot it can actually drive to, close by, as far from Bronislav as it can find
+function rcFleeSpot(){
+  const f = bfsField(cellAt(rc.x, rc.z)), inHouse = rc.x > 0 && rc.x < W && rc.z > 0 && rc.z < D;
+  let best = null, bd = -1;
+  for (let i = 0; i < 16; i++){
+    const x = inHouse ? rand(.6, W - .6) : rand(YARD.x1 + 1, YARD.x2 - 1), z = inHouse ? rand(.6, D - .6) : rand(YARD.z1 + 1, YARD.z2 - 1);
+    const c = cellAt(x, z);
+    if (navBlocked[c] || f[c] >= INF || f[c] > 32) continue;
+    const d = Math.hypot(x - B.x, z - B.z) + (B.level === rc.level ? 0 : 6);
+    if (d > bd){ bd = d; best = { x, z }; }
+  }
+  return best || { x:rc.x, z:rc.z };
+}
+function updateRc(dt){
+  if (!rc.g.visible) return;
+  if (!rc.on){ if (B.state !== 'rccar') rcHome(); return; }   // flat batteries: it waits for him, or goes back to his room
+  rc.t -= dt;
+  if (rc.t <= 0){ rc.on = false; banner('У машинки сели батарейки', '', 2); return; }
+  navBlocked = NAV[rc.level];
+  try {
+    rc.retargetT -= dt;
+    if (!rc.goal || rc.retargetT <= 0){ rc.goal = rcFleeSpot(); rc.retargetT = 2.2; }
+    if (navStep(rc.goal.x, rc.goal.z, RC.speed, dt, null, rc.level, rc)) rc.retargetT = 0;
+  } finally { navBlocked = NAV[0]; }
+  rc.buzzT -= dt;
+  if (rc.buzzT <= 0){
+    rc.buzzT = .09;
+    const v = (rc.level === P.level && !P.cellar ? 1 : .3)*Math.max(0, 1 - Math.hypot(rc.x - P.x, rc.z - P.z)/12);
+    tone(170 + Math.random()*40, .08, .05*v, 'sawtooth');
+  }
+  // he hears it from anywhere in the house and goes after it (out in the yard only if the front door is open, or he could not get to it)
+  const reachable = rc.level || (rc.x > 0 && rc.x < W && rc.z > 0 && rc.z < D) || doorOpen;
+  if ((B.state === 'task' || B.state === 'walk') && !B.climb && reachable){
+    standUp(); Object.assign(B, { state:'rccar', rcT:30, speakT:0 });
+    say(pick(RC_CHASE), 2, 'hype', 2); banner('Бронислав погнался за машинкой!', 'good', 2.4);
+  }
+}
+function syncRc(dt){
+  if (!rc.g.visible) return;
+  rc.g.position.set(rc.x, (rc.level ? Y2 : 0) + (rc.on ? Math.abs(Math.sin(rc.phase*3))*.01 : 0), rc.z); rc.g.rotation.y = rc.a;
+}
+/* ---- реклама BM: watch a short ad, keep the reward for every run ---- */
+const REWARDS = [
+  { id:'blaster', name:'Бластер', text:'Стреляет мягкими пулями: F, клик или кнопка «ОГОНЬ». Попадёшь в Бронислава, и он растеряется на 3 секунды. 6 пуль на забег.' },
+];
+const AD_LEN = 20;
+function ownedRewards(){ try { return JSON.parse(localStorage.getItem('pobeg-rewards') || '[]'); } catch (e) { return []; } }
+function grantReward(id){ const o = ownedRewards(); if (!o.includes(id)){ o.push(id); try { localStorage.setItem('pobeg-rewards', JSON.stringify(o)); } catch (e) {} } }
+function renderRewards(){
+  const o = ownedRewards();
+  $('rewardsList').innerHTML = REWARDS.map(r => `<li>${INV_DEFS[r.id].icon}<div><b>${r.name}</b><p>${r.text}</p></div>`
+    + (o.includes(r.id) ? '<span class="got">Получено ✓</span>' : `<button class="go" type="button" data-ad="${r.id}">▶ Реклама</button>`) + '</li>').join('');
+}
+let adsFrom = 'startScreen', adT = 0, adFor = null, adGiven = false, adThen = null, adJingle = null, adKind = 'bm';
+const AD_SKIP = 10;   // the ad in a run can be skipped after this many seconds; a reward ad cannot
+function showAds(from){ renderRewards(); preloadAdSongs(); adsFrom = from; $(from).hidden = true; $('adsScreen').hidden = false; $('adsBack').focus(); }
+// id: the reward it earns, or null for the ad that plays before a run; then: what happens once it is over
+function playAd(id, then = null, closeLabel = 'Продолжить игру'){
+  initAudio();
+  adFor = id; adThen = then; adT = 0; adGiven = false; adKind = nextAdKind();
+  const len = adKind === 'bm' ? AD_LEN : BW_LEN;
+  $('adBrand').textContent = adKind === 'bm' ? 'BM' : 'bworld'; $('adBrand').style.background = adKind === 'bm' ? '' : '#7a3ad8';
+  $('adPlayer').hidden = false; $('adClose').hidden = true; $('adSkip').hidden = true;
+  $('adClose').textContent = id ? 'Забрать награду' : closeLabel;
+  adList = AD_SONGS.filter(s => !s.explicit || !bmNoExplicit()); adSong = (AD_LEN - AD_INTRO - AD_OUTRO)/adList.length; adNow = -1;
+  stopAdSongs();
+  const music = adJingle = adKind === 'bm' ? adMusic() : null;
+  if (adKind === 'bworld') bwStart();
+  let last = performance.now();
+  const step = now => {
+    if ($('adPlayer').hidden) return;
+    adT += Math.min(.1, (now - last)/1000); last = now;
+    if (adKind === 'bm'){ drawAd(adT); if (adT < len) adSongAudio(adT); }
+    else { drawBworldAd(adT); bwAudio(adT); }
+    $('adCount').textContent = adFor ? (adT < len ? `Награда через ${Math.ceil(len - adT)}` : 'Награда получена!')
+      : adT < AD_SKIP ? `Пропустить через ${Math.ceil(AD_SKIP - adT)}` : '';
+    if (!adFor && adT >= AD_SKIP && adT < len && $('adSkip').hidden) $('adSkip').hidden = false;
+    if (adT >= len && !adGiven){
+      adGiven = true; if (music) music.disconnect(); stopAdSongs();
+      if (adFor){ grantReward(adFor); sfx.win(); }
+      $('adSkip').hidden = true; $('adClose').hidden = false; $('adClose').focus();
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+// the ad: the BM card, then a music video with real songs from BM, a few seconds of each, played from the BM site
+const BM_SITE = 'https://vier4.github.io/BM/';
+const AD_SONGS = [
+  { name:'Последний рейс', by:'Полярный трамвай', src:BM_SITE + 'music/bands/polyarnyj-tramvaj/01-poslednij-rejs.mp3', from:30, bg:['#0f1f2e', '#3a8bd0'], beat:.51 },
+  { name:'Неоновые киты', by:'Ферма снов', src:BM_SITE + 'music/bands/ferma-snov/01-neonovye-kity.mp3', from:30, bg:['#1a0f3a', '#b05ad8'], beat:.71 },
+  { name:'Чай с чабрецом', by:'Лиловый октябрь', src:BM_SITE + 'music/bands/lilovyj-oktyabr/01-chaj-s-chabrecom.mp3', from:30, bg:['#2a1030', '#d86aa8'], beat:.65 },
+  { name:'Я вернулся в мой город, знакомый до слёз', by:'Песни на стихи · О. Мандельштам', src:BM_SITE + 'music/poems/02-ya-vernulsya-v-moj-gorod.mp3', from:15, bg:['#0f1a2a', '#5a7aa0'], beat:.6 },
+  { name:'WikiWarriors', by:'ИИ-вокал · рейв', src:'https://upload.wikimedia.org/wikipedia/commons/e/e4/WikiWarriors_%28AI-generated_music_with_Wikipedia_lyrics%29.mp3', from:30, bg:['#2a0f3a', '#3ad0ff'], beat:.46, explicit:true },
+];
+const AD_INTRO = 1.2, AD_OUTRO = 1.8;   // the BM card before the songs, «BM Музыка и подкасты» after them
+// BM and the game live on the same site, so a ban on «E» songs set in BM holds here too
+function bmNoExplicit(){ try { return JSON.parse(localStorage.getItem('bm-no-explicit') || 'false') === true; } catch (e) { return false; } }
+let adList = AD_SONGS, adSong = (AD_LEN - AD_INTRO - AD_OUTRO)/AD_SONGS.length, adAudio = new Map(), adNow = -1;
+function adTrack(s){
+  let a = adAudio.get(s);
+  if (!a){ a = new Audio(); a.preload = 'auto'; a.src = s.src; adAudio.set(s, a); }
+  return a;
+}
+function preloadAdSongs(){ for (const s of [...AD_SONGS, BW_TRACK]) if (!s.explicit || !bmNoExplicit()) adTrack(s); }
+function stopAdSongs(){ for (const a of adAudio.values()){ try { a.pause(); } catch (e) {} } adNow = -1; }
+// which song is on, and how loud: each one fades in and out at its edges
+function adSongAudio(t){
+  const k = t < AD_INTRO || t >= AD_LEN - AD_OUTRO ? -1 : Math.min(adList.length - 1, Math.floor((t - AD_INTRO)/adSong));
+  if (k !== adNow){
+    stopAdSongs(); adNow = k;
+    if (k >= 0 && !muted){ const a = adTrack(adList[k]); try { a.currentTime = adList[k].from; } catch (e) {} a.volume = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
+  if (k >= 0){ const st = t - AD_INTRO - k*adSong, a = adTrack(adList[k]); a.volume = muted ? 0 : clamp(Math.min(st/.35, (adSong - st)/.35), 0, 1)*.85; }
+}
+/* ---- реклама bworld: the maps, what you can do there, a jetpack flight; to WikiWarriors from BM ---- */
+const BW_LEN = 20;
+const BW_TRACK = { src:AD_SONGS[AD_SONGS.length - 1].src, from:25, explicit:true };
+const BW_MAPS = [['🏎️', 'Шашки', '#f7971e', '#e53935'], ['🏢', 'ЖК «Солнечный»', '#ffd194', '#70e1f5'], ['🌈', 'Радужный Обби', '#ff6a88', '#6ae3ff'],
+  ['🌋', 'Лавовый Обби', '#f12711', '#f5af19'], ['🚀', 'Космический Обби', '#0f0c29', '#6a5acd'], ['🗼', 'Башня Небес', '#a1c4fd', '#c2e9fb'],
+  ['🧩', 'Лабиринт', '#56ab2f', '#a8e063'], ['🧟', 'Зомби-Арена', '#41295a', '#2f0743'], ['🤖', 'Робо-Война', '#0f2027', '#2c5364'], ['🏴‍☠️', 'Пиратский абордаж', '#2193b0', '#6dd5ed']];
+const BW_DO = [['🏃', 'Обби', 'паркур по платформам'], ['🏎️', 'Гонки', 'объезжай трафик шашками'], ['🏠', 'Жизнь', 'свой ЖК с лифтом'], ['⚔️', 'Битвы', 'зомби, роботы, пираты']];
+// one after the other: BM, then bworld, then BM again…
+function nextAdKind(){
+  let k = 'bm';
+  try { k = localStorage.getItem('pobeg-ad-next') === 'bworld' ? 'bworld' : 'bm'; localStorage.setItem('pobeg-ad-next', k === 'bm' ? 'bworld' : 'bm'); } catch (e) {}
+  return k;
+}
+function bwStart(){
+  if (muted || bmNoExplicit()) return;   // WikiWarriors carries BM's «E»
+  const a = adTrack(BW_TRACK); try { a.currentTime = BW_TRACK.from; } catch (e) {} a.volume = 0;
+  const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+}
+function bwAudio(t){ const a = adAudio.get(BW_TRACK); if (a) a.volume = muted ? 0 : clamp(Math.min(t/.6, (BW_LEN - t)/1), 0, 1)*.85; }
+function drawBworldAd(t){
+  const c = $('adCanvas').getContext('2d'), w = 640, h = 360;
+  const bg = (a, b) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h); };
+  const logo = (y, size) => { c.fillStyle = '#fff'; c.font = `bold ${size}px "Russo One", "Arial Black", sans-serif`; c.fillText('bworld', w/2, y); };
+  c.textAlign = 'center';
+  if (t < 2){   // the logo bounces in
+    bg('#3a1c71', '#2f80ed');
+    const k = Math.min(1, t/.5), y = 180 - Math.abs(Math.sin(k*Math.PI*1.5))*30*(1 - k);
+    c.globalAlpha = k; logo(y, 86);
+    c.fillStyle = '#ffe680'; c.font = 'bold 22px sans-serif'; c.fillText('20 карт в одном мире', w/2, 236); c.globalAlpha = 1;
+  } else if (t < 8){   // the maps roll by
+    bg('#1d2671', '#c33764');
+    c.fillStyle = '#fff'; c.font = 'bold 30px "Russo One", "Arial Black", sans-serif'; c.fillText('Карты', w/2, 52);
+    const off = 640 - (t - 2)*270;
+    BW_MAPS.forEach(([emoji, name, a, b], i) => {
+      const x = off + i*175; if (x < -170 || x > w) return;
+      const g = c.createLinearGradient(x, 80, x + 160, 280); g.addColorStop(0, a); g.addColorStop(1, b);
+      c.fillStyle = g; c.beginPath(); c.roundRect(x, 80, 160, 200, 18); c.fill();
+      c.font = '64px sans-serif'; c.fillText(emoji, x + 80, 180);
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 8, 226, 144, 42, 10); c.fill();
+      c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText(name, x + 80, 252);
+    });
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '16px sans-serif'; c.fillText('Обби, гонки, город, арены — и ещё много карт', w/2, 322);
+  } else if (t < 13){   // what you can do there
+    bg('#0f9b0f', '#1d976c');
+    c.fillStyle = '#fff'; c.font = 'bold 30px "Russo One", "Arial Black", sans-serif'; c.fillText('Что можно делать', w/2, 52);
+    BW_DO.forEach(([emoji, name, sub], i) => {
+      const k = clamp((t - 8 - i*.35)/.4, 0, 1); if (!k) return;
+      const x = 70 + (i % 2)*260, y = 78 + (i/2 | 0)*112;
+      c.globalAlpha = k; c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(x, y + (1 - k)*20, 240, 96, 16); c.fill();
+      c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '44px sans-serif'; c.fillText(emoji, x + 14, y + 64 + (1 - k)*20);
+      c.fillStyle = '#fff'; c.font = 'bold 24px sans-serif'; c.fillText(name, x + 76, y + 44 + (1 - k)*20);
+      c.font = '15px sans-serif'; c.fillText(sub, x + 76, y + 70 + (1 - k)*20); c.textAlign = 'center'; c.globalAlpha = 1;
+    });
+    if (t > 10){ c.fillStyle = '#fff'; c.font = 'bold 17px sans-serif'; c.fillText('🎩 Наряжай аватар · ⚡ улучшения за монеты · 🚀 джетпак', w/2, 330); }
+  } else if (t < 18){   // a jetpack flight over the floating platforms
+    const k = t - 13;
+    bg('#56ccf2', '#2f80ed');
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 5; i++){ const x = ((i*170 - k*60) % 800 + 800) % 800 - 80, y = 125 + (i*37) % 80; c.beginPath(); c.arc(x, y, 26, 0, 7); c.arc(x + 28, y - 10, 30, 0, 7); c.arc(x + 58, y, 24, 0, 7); c.fill(); }
+    const cols = ['#ff6a88', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'];
+    for (let i = 0; i < 9; i++){ const x = ((i*120 - k*190) % 1080 + 1080) % 1080 - 120, y = 240 + Math.sin(i*1.9)*50; c.fillStyle = cols[i % 5]; c.fillRect(x, y, 90, 18); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x, y + 18, 90, 8); }
+    // the player: a blocky avatar with a jetpack and its flame
+    const px = 260 + Math.sin(k*1.3)*40, py = 170 - Math.sin(k*1.7)*55;
+    for (let i = 0; i < 6; i++){ const fy = py + 46 + i*9 + Math.random()*6; c.fillStyle = `rgba(255,${160 - i*20},40,${.9 - i*.14})`; c.beginPath(); c.arc(px - 22 + (Math.random() - .5)*6, fy, 9 - i, 0, 7); c.fill(); }
+    c.fillStyle = '#8a8f96'; c.fillRect(px - 32, py - 2, 16, 44);
+    c.fillStyle = '#1e88e5'; c.fillRect(px - 16, py, 32, 36);
+    c.fillStyle = '#3949ab'; c.fillRect(px - 16, py + 36, 14, 22); c.fillRect(px + 2, py + 36, 14, 22);
+    c.fillStyle = '#f5c542'; c.fillRect(px - 14, py - 30, 28, 28);
+    c.fillStyle = '#222'; c.fillRect(px - 7, py - 20, 4, 5); c.fillRect(px + 4, py - 20, 4, 5); c.fillRect(px - 6, py - 10, 12, 3);
+    c.fillStyle = '#f5c542'; c.save(); c.translate(px + 16, py + 4); c.rotate(-1.2); c.fillRect(0, -5, 26, 10); c.restore();   // a hand up
+    c.shadowColor = 'rgba(0,30,80,.55)'; c.shadowBlur = 8;
+    c.fillStyle = '#fff'; c.font = 'bold 32px "Russo One", "Arial Black", sans-serif'; c.fillText('Полёт на джетпаке!', w/2, 52);
+    c.font = '16px sans-serif'; c.fillText('Купи ранец и держи прыжок в воздухе — и лети', w/2, 80);
+    c.shadowBlur = 0; c.shadowColor = 'transparent';
+  } else {   // the end card
+    bg('#3a1c71', '#2f80ed');
+    logo(170, 80);
+    const pulse = 1 + Math.sin(t*6)*.04;
+    c.save(); c.translate(w/2, 240); c.scale(pulse, pulse); c.fillStyle = '#ffd23a'; c.beginPath(); c.roundRect(-130, -24, 260, 48, 24); c.fill();
+    c.fillStyle = '#1a1510'; c.font = 'bold 20px sans-serif'; c.fillText('Играй бесплатно!', 0, 7); c.restore();
+  }
+  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(0, h - 4, w, 4); c.fillStyle = '#ffd23a'; c.fillRect(0, h - 4, w*Math.min(1, t/BW_LEN), 4);
+  c.textAlign = 'left';
+}
+// just the BM jingle under the card; the songs themselves are real recordings
+function adMusic(){
+  if (!ac || muted) return null;
+  const out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
+  const t0 = ac.currentTime + .05;
+  [523, 659, 784, 1046].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i*.12;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .27);
+  });
+  return out;
+}
+function drawAd(t){
+  const c = $('adCanvas').getContext('2d'), w = 640, h = 360;
+  c.textAlign = 'center';
+  if (t >= AD_LEN - AD_OUTRO){   // the end card
+    c.fillStyle = '#0b1440'; c.fillRect(0, 0, w, h);
+    const k = Math.min(1, (t - (AD_LEN - AD_OUTRO))/.4);
+    c.globalAlpha = k; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w/2 - 60, 70, 120, 120, 26); c.fill();
+    c.fillStyle = '#1c3aa8'; c.font = 'bold 72px "Russo One", "Arial Black", sans-serif'; c.fillText('BM', w/2, 156);
+    c.fillStyle = '#fff'; c.font = 'bold 34px "Russo One", "Arial Black", sans-serif'; c.fillText('BM Музыка и подкасты', w/2, 252);
+    c.fillStyle = '#cfe0ff'; c.font = '18px sans-serif'; c.fillText('Группы BM, песни на стихи и подкасты', w/2, 286); c.globalAlpha = 1;
+  } else if (t < AD_INTRO){
+    c.fillStyle = '#0b1440'; c.fillRect(0, 0, w, h);
+    const k = Math.min(1, t/.4);
+    c.globalAlpha = k; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w/2 - 70, 90 - (1 - k)*20, 140, 140, 30); c.fill();
+    c.fillStyle = '#1c3aa8'; c.font = 'bold 84px "Russo One", "Arial Black", sans-serif'; c.fillText('BM', w/2, 192 - (1 - k)*20);
+    c.fillStyle = '#cfe0ff'; c.font = '20px sans-serif'; c.fillText('новые песни', w/2, 270); c.globalAlpha = 1;
+  } else {
+    const k = Math.min(adList.length - 1, Math.floor((t - AD_INTRO)/adSong)), song = adList[k], st = t - AD_INTRO - k*adSong;
+    const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, song.bg[0]); gr.addColorStop(1, song.bg[1]); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    // a spinning record
+    c.save(); c.translate(150, 170); c.rotate(t*3);
+    c.fillStyle = '#111'; c.beginPath(); c.arc(0, 0, 92, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; for (let r = 40; r < 90; r += 9){ c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
+    c.fillStyle = song.bg[1]; c.beginPath(); c.arc(0, 0, 30, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = 'bold 22px "Russo One", "Arial Black", sans-serif'; c.fillText('BM', 0, 8);
+    c.restore();
+    // the song
+    c.textAlign = 'left';
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '16px sans-serif'; c.fillText(`Песня ${k + 1} из ${adList.length}`, 280, 96);
+    let fs = 34; c.font = `bold ${fs}px "Russo One", "Arial Black", sans-serif`;
+    while (fs > 16 && c.measureText(song.name).width > (song.explicit ? 300 : 340)){ fs -= 2; c.font = `bold ${fs}px "Russo One", "Arial Black", sans-serif`; }
+    c.fillStyle = '#fff'; c.fillText(song.name, 280, 140);
+    if (song.explicit){   // BM's «E»: rude words in the song
+      const x = 288 + c.measureText(song.name).width; c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.roundRect(x, 118, 24, 24, 4); c.fill();
+      c.fillStyle = '#111'; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.fillText('E', x + 12, 136); c.textAlign = 'left';
+    }
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '18px sans-serif'; c.fillText(song.by, 280, 170);
+    // an equaliser that jumps to the beat
+    const beatK = 1 - (st % song.beat)/song.beat;
+    for (let i = 0; i < 14; i++){
+      const v = .25 + .75*Math.abs(Math.sin(t*7 + i*1.7))*(.55 + .45*beatK), bh = v*80;
+      c.fillStyle = `rgba(255,255,255,${.55 + .4*v})`; c.fillRect(280 + i*22, 270 - bh, 14, bh);
+    }
+    // notes floating up
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '26px sans-serif';
+    for (let i = 0; i < 5; i++){ const y = 330 - ((t*60 + i*70) % 300); c.fillText(i % 2 ? '♪' : '♫', 40 + i*120 + Math.sin(t*2 + i)*12, y); }
+    c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = 'bold 16px sans-serif'; c.fillText('Слушай новые песни в BM', w/2, 318);
+  }
+  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(0, h - 4, w, 4); c.fillStyle = '#ffd23a'; c.fillRect(0, h - 4, w*Math.min(1, t/AD_LEN), 4);
+  c.textAlign = 'left';
+}
+$('adsBtn').addEventListener('click', () => showAds('startScreen'));
+$('adsBack').addEventListener('click', () => { $('adsScreen').hidden = true; $(adsFrom).hidden = false; });
+$('rewardsList').addEventListener('click', e => { const b = e.target.closest('[data-ad]'); if (b) playAd(b.dataset.ad); });
+function endAd(){
+  $('adPlayer').hidden = true; stopAdSongs(); if (adJingle) adJingle.disconnect(); adJingle = null;
+  if (adFor){ renderRewards(); $('adsBack').focus(); }
+  const then = adThen; adThen = null; if (then) then();
+}
+$('adClose').addEventListener('click', endAd);
+$('adSkip').addEventListener('click', endAd);
+// «НАЧАТЬ ПОБЕГ» from the main menu: the run starts at once, and 10 seconds into it the ad plays with the game paused;
+// after that, and in every run, another one every 3 minutes of play (time in menus, pauses and the ad itself does not count)
+const AD_AFTER = 10, AD_EVERY = 180;
+let adDue = 0;
+function startWithAd(){ if (!$('adPlayer').hidden) return; startRun(); adDue = AD_AFTER; preloadAdSongs(); }
+function showRunAd(){
+  try { document.exitPointerLock?.(); } catch (e) {}
+  for (const k in keys) keys[k] = false;
+  runHeld = actHeld = false;
+  state = 'ad'; $('prompt').hidden = true;
+  playAd(null, () => { adDue = AD_EVERY; if (state === 'ad'){ state = 'play'; banner('Игра продолжается!', 'good', 1.6); try { canvas.focus({ preventScroll:true }); } catch (e) {} } });
+}
 function startBlackout(){
   state = 'blackout'; blackT = 3.4; elecPanel.open = 1;
   $('prompt').hidden = true; $('eye').classList.remove('on');
@@ -4517,7 +5039,18 @@ function syncLives(){
   el.innerHTML = '<span class="label">Попытки</span>' + Array.from({ length:n }, (_, i) => `<i class="${i >= n - catches ? 'lost' : ''}"></i>`).join('');
 }
 function winEnding(){ return chases === 0 && catches === 0 && !D_().blind ? 3 : usedFlush && usedSpag ? 4 : 2; }
+// every ending comes after an ad (BM or bworld, in turn): the game waits on it, then the ending screen opens
+let endPending = false;
 function endRun(id){
+  if (endPending) return;
+  endPending = true; stopWcMusic();
+  try { document.exitPointerLock?.(); } catch (err) {}
+  for (const k in keys) keys[k] = false;
+  runHeld = actHeld = false;
+  state = 'adEnd'; $('prompt').hidden = true;
+  playAd(null, () => { endPending = false; showEnding(id); }, 'К концовке');
+}
+function showEnding(id){
   const e = ENDINGS[id - 1], won = e.good;
   stopWcMusic();
   state = won ? 'won' : 'over';
@@ -4619,6 +5152,9 @@ function findAction(){
     if (!hasMotoKey && motoKeyObj.visible && motoSpot.lvl && near(motoSpot)) return { type:'motokey', text:'<kbd>E</kbd>взять ключи от мотоцикла' };
     if (!hasElecKey && elecKeyObj.visible && elecSpot.lvl && near(elecSpot)) return { type:'eleckey', text:'<kbd>E</kbd>взять ключ от электрощитка' };
     if (!hasFireKey && fireKeyObj.visible && fireSpot.lvl && near(fireSpot)) return { type:'firekey', text:'<kbd>E</kbd>взять ключ от пожарного щитка' };
+    for (const it of PICKUPS) if (!it.taken && it.lvl && Math.hypot(it.x - P.x, it.z - P.z) < 1.4 && facing(it.x, it.z) > .4)
+      return { type:'item', item:it, text:`<kbd>E</kbd>взять: ${INV_DEFS[it.id].name.toLowerCase()}` };
+    if (inv.includes('rccar') && inv.includes('rcremote')) return { type:'rcLaunch', text:'<kbd>E</kbd>поставить машинку и включить пульт' };
     return hideIn();
   }
   // looking up at a smoke detector wins over anything lying around
@@ -4650,7 +5186,7 @@ function findAction(){
   if (Math.hypot(FRIDGE.front.x - P.x, FRIDGE.front.z - P.z) < 1.0 && facing(FRIDGE.x, FRIDGE.z) > .7)
     return !fridge.open ? { type:'fridge', text:'<kbd>E</kbd>открыть холодильник' }
       : !fridge.pearTaken ? { type:'pear', text:'<kbd>E</kbd>взять грушу' } : { type:'fridge', text:'<kbd>E</kbd>закрыть холодильник' };
-  for (const it of PICKUPS) if (!it.taken && Math.hypot(it.x - P.x, it.z - P.z) < 1.4 && facing(it.x, it.z) > .4)
+  for (const it of PICKUPS) if (!it.taken && !it.lvl && Math.hypot(it.x - P.x, it.z - P.z) < 1.4 && facing(it.x, it.z) > .4)
     return { type:'item', item:it, text:`<kbd>E</kbd>взять: ${INV_DEFS[it.id].name.toLowerCase()}` };
   if (!hasKey && !keySpot.lvl && Math.hypot(keySpot.x - P.x, keySpot.z - P.z) < 1.5 && facing(keySpot.x, keySpot.z) > .35)
     return { type:'key', text:'<kbd>E</kbd>взять ключ' };
@@ -4700,6 +5236,7 @@ function findAction(){
     return { type:'crowbar', text:'<kbd>E</kbd>взять лом' };
   if (!vac.on && !vac.carried && Math.hypot(vac.x - P.x, vac.z - P.z) < 1.2 && facing(vac.x, vac.z) > .4)
     return { type:'vacuum', text:'<kbd>E</kbd>включить робот-пылесос' };
+  if (inv.includes('rccar') && inv.includes('rcremote')) return { type:'rcLaunch', text:'<kbd>E</kbd>поставить машинку и включить пульт' };
   return hideIn();
 }
 function doAction(){
@@ -4718,9 +5255,11 @@ function doAction(){
   if (action.type === 'item'){
     const it = action.item; it.taken = true; it.g.visible = false; sfx.key();
     if (!inv.includes(it.id)) inv.push(it.id);
-    if (it.id === 'gun') banner('Пистолет! Положи его под дверь студии Бронислава', 'good', 3.4);
-    if (it.id === 'rag') banner('Сухая тряпка. Намочи её в ванне', 'good', 3);
-    if (it.id === 'briefs') banner('Трусы Бронислава! Встань под датчик дыма и посмотри вверх', 'good', 3.4);
+    if (it.id === 'rccar') banner(inv.includes('rcremote') ? 'Машинка! Пульт уже у тебя: нажми E, чтобы её запустить' : 'Машинка Бронислава! Теперь найди пульт от неё', 'good', 3.4);
+    else if (it.id === 'rcremote') banner(inv.includes('rccar') ? 'Пульт! Нажми E, чтобы запустить машинку' : 'Пульт от машинки! Сама машинка в спальне Бронислава', 'good', 3.4);
+    else if (it.id === 'gun') banner('Пистолет! Положи его под дверь студии Бронислава', 'good', 3.4);
+    else if (it.id === 'rag') banner('Сухая тряпка. Намочи её в ванне', 'good', 3);
+    else if (it.id === 'briefs') banner('Трусы Бронислава! Встань под датчик дыма и посмотри вверх', 'good', 3.4);
     else banner(`В инвентаре: ${INV_DEFS[it.id].name}`, 'good', 2.2);
     return;
   }
@@ -4796,6 +5335,7 @@ function doAction(){
     banner('Ключи от жигулей! Машина стоит во дворе у ворот', 'good', 3);
     return;
   }
+  if (action.type === 'rcLaunch'){ launchRc(); return; }
   if (action.type === 'placeGun'){
     inv.splice(inv.indexOf('gun'), 1); gunTrap.set = true; gunTrap.g.visible = true; noise(.08, .25, 1600);
     banner(cheat('ghost') || D_().blind ? 'Пистолет под дверью, но сейчас Бронислав тебя не видит' : 'Пистолет под дверью. Пусть Бронислав выйдет в коридор и заметит тебя!', 'good', 3.4);
@@ -5049,6 +5589,20 @@ function updateBronOnFloor(dt){
         nextTask();
       }
       break;
+    case 'stunned':   // hit by a foam dart: holds his head and turns about, then looks around
+      B.meter = 0; B.pose = 'walk'; B.stunT -= dt; B.a += dt*3;
+      if (B.stunT <= 0){ B.state = 'search'; B.searchT = 4; }
+      break;
+    case 'rccar': {   // after the RC car, wherever it drives
+      B.pose = 'walk';
+      if (B.meter >= 1){ enterChase(); break; }
+      B.rcT -= dt;
+      if (!rc.g.visible || B.rcT <= 0){ nextTask(); break; }
+      if (B.level === rc.level && !B.climb && Math.hypot(rc.x - B.x, rc.z - B.z) < .7){ say(pick(RC_CAUGHT), 2.4, 'sly', 2); rcHome(); nextTask(); break; }
+      if (B.speakT <= 0){ say(pick(RC_CHASE), 1.8, 'hype', 2); B.speakT = rand(2.5, 4); }
+      navStep(rc.x, rc.z, 2.9, dt, undefined, rc.level);
+      break;
+    }
     case 'belted':   // his wife is at him with the belt: he notices nothing else
       B.meter = 0; B.pose = 'walk'; B.phase += dt*12; B.beltT -= dt;
       B.a = turnTo(B.a, Math.atan2(WF.x - B.x, WF.z - B.z), dt*6);
@@ -5068,7 +5622,7 @@ function updateBronOnFloor(dt){
   return d;
 }
 function makeNoise(x, z, kind){
-  if (state !== 'play' || B.state === 'chase' || B.state === 'belted') return;
+  if (state !== 'play' || B.state === 'chase' || B.state === 'belted' || B.state === 'stunned') return;
   standUp();
   B.state = 'investigate'; B.noise = { x, z, kind, lvl:0 }; B.invArrived = false; B.invT = 0;
   sfx.hm();
@@ -5174,6 +5728,11 @@ function wifeArrive(){
 const wifeCanAsk = () => state === 'play' && (B.state === 'task' || B.state === 'walk') && !B.climb && B.task !== 'dishes';
 function updateWife(dt){
   WF.speakT -= dt; WF.askT -= dt;
+  if (WF.order && state === 'play'){   // an order from the admin panel
+    const o = WF.order; WF.order = null;
+    if (o === 'ask'){ WF.askT = rand(50, 80); WF.replyT = 1.8; wifeSay(pick(WIFE_ASK), 2.4, 'angry', 2); }
+    else if (WF.state !== 'door'){ wifeStandUp(); wifeSay(pick(WIFE_ANGRY), 2.6, 'angry', 2); Object.assign(WF, { state:'hunt', huntT:60, pose:'walk' }); }
+  }
   if (state === 'play' && (WF.state === 'act' || WF.state === 'go')){
     const sees = wifeSees(), d = Math.hypot(P.x - WF.x, P.z - WF.z);
     WF.meter = sees ? Math.min(1, WF.meter + dt*(d < 2.5 ? 3 : 1.4)*(P.crouch ? .6 : 1)) : Math.max(0, WF.meter - dt*.3);
@@ -5240,6 +5799,10 @@ function updateWife(dt){
       wifeGo(dt, 3.0);   // faster than you walk, slower than you run
       break;
     }
+    case 'stun':
+      WF.stunT -= dt; WF.a += dt*2;
+      if (WF.stunT <= 0) wifeNextAct();
+      break;
     case 'beat': {
       WF.beatT -= dt; WF.slapT -= dt;
       WF.a = turnTo(WF.a, Math.atan2(B.x - WF.x, B.z - WF.z), dt*8);
@@ -5773,7 +6336,7 @@ function syncBron(dt, t){
   const floorY = B.climb ? B.climbY : B.level ? Y2 : 0;
   g.rotation.y = B.a;
   const pose = B.pose;
-  const moving = pose === 'walk' && (B.state === 'walk' || B.state === 'chase' || B.state === 'suspicious' || B.state === 'belted');
+  const moving = pose === 'walk' && (B.state === 'walk' || B.state === 'chase' || B.state === 'suspicious' || B.state === 'belted' || B.state === 'rccar');
   // the selfie-stick camera comes out only for the room tour
   bron.stick.visible = B.state === 'task' && B.task === 'vlog';
   bron.recTag.visible = bron.stick.visible || pose === 'type';
@@ -5795,7 +6358,8 @@ function syncBron(dt, t){
   }
   if (pose === 'vlog'){ armL = Math.sin(t*3)*.5 - .3; }
   if (pose === 'wash'){ armL = -1.15 + Math.sin(t*6)*.15; armR = -1.15 - Math.sin(t*6)*.15; }
-  if (B.state === 'belted'){ armL = -2.6 + Math.sin(t*11)*.4; armR = -2.6 - Math.sin(t*11)*.4; }   // hands up, «всё, всё!»
+  if (B.state === 'belted'){ armL = -2.6 + Math.sin(t*11)*.4; armR = -2.6 - Math.sin(t*11)*.4; }
+  if (B.state === 'stunned'){ armL = armR = -2.7; }   // hands on his head   // hands up, «всё, всё!»
   if (pose === 'film' || pose === 'vlog' || bron.stick.visible) armR = pose === 'vlog' ? -2.1 : -1.45;
   bron.legL.rotation.x = pose === 'walk' ? legs : legs; bron.legR.rotation.x = pose === 'walk' ? -legs : legs;
   if (vac.carried){ armL = armR = -1.15; }   // both hands on the vacuum
@@ -5948,9 +6512,10 @@ function syncInventory(){
     const i = inv.indexOf(id);
     if (has && i < 0) inv.push(id); else if (!has && i >= 0) inv.splice(i, 1);
   }
-  const key = inv.join();
+  const key = inv.join() + (inv.includes('blaster') ? '#' + darts : '');
   if (key === invKey) return;
-  const before = invKey ? invKey.split(',') : []; invKey = key;
+  INV_DEFS.blaster.short = `Пуль: ${darts}`;
+  const before = invKey ? invKey.split('#')[0].split(',') : []; invKey = key;
   const n = Math.max(4, inv.length);
   $('slots').innerHTML = Array.from({ length:n }, (_, i) => {
     const it = inv[i] && INV_DEFS[inv[i]];
@@ -5970,6 +6535,8 @@ function updateHud(d, dt){
   else if (B.state === 'investigate'){ text = { music:'идёт выключать музыку в туалете', flush:'идёт на звук смыва', spaghetti:'бежит на кухню: спагетти!', dog:'идёт на лай Бобика', lizard:'идёт на чавканье ящерки', makar:'идёт на крик Макара', pool:'идёт на крик Макара' }[B.noise ? B.noise.kind : 'flush']; cls = 'warn'; }
   else if (B.state === 'vacuum'){ text = vac.carried ? 'несёт пылесос на базу' : 'бежит выключать пылесос'; cls = 'warn'; }
   else if (B.state === 'belted') text = 'получает ремнём от жены';
+  else if (B.state === 'stunned'){ text = 'растерялся: в него попали из бластера'; cls = ''; }
+  else if (B.state === 'rccar') text = 'гоняется за машинкой';
   else { text = 'ищет тебя'; cls = 'warn'; }
   if (P.cellar){
     text = { game:'играет в танчики', snack:'идёт за огурцами', return:'возвращается к игре', suspicious:'что-то услышал…', chase:'гонится за тобой!', search:'ищет тебя',
@@ -6020,7 +6587,8 @@ function frame(){
   T += dt;
   let d = 99;
   if (!spawnOpen){ updateDog(dt, T); updateLizard(dt, T); updateVac(dt, T); }
-  if (state === 'play'){ if (!spawnOpen){ updatePlayer(dt); if (state === 'play') d = updateBron(dt); if (state === 'play') updateMakar(dt); if (state === 'play') updateWife(dt); } updateHud(d, dt);
+  if (state === 'play'){ if (!spawnOpen){ updatePlayer(dt); if (state === 'play') d = updateBron(dt); if (state === 'play') updateMakar(dt); if (state === 'play') updateWife(dt); if (state === 'play'){ updateRc(dt); updateDarts(dt); } } updateHud(d, dt);
+    if (state === 'play' && adDue > 0 && (adDue -= dt) <= 0) showRunAd();
     if (state === 'play' && ragTrap.set && !B.level && !B.climb && Math.abs(B.x - RAG.x) < .75 && Math.abs(B.z - RAG.z) < .42) startSlip();
     if (state === 'play' && gunTrap.set && B.seen && !B.level && !B.climb && B.z > 5.1 && B.z < 6.9) startCops(); }
   else if (state === 'menu'){ updateBron(dt); updateWife(dt); }
@@ -6081,6 +6649,7 @@ function frame(){
   syncBron(dt, T);
   syncMakar(dt, T);
   syncWife(dt, T);
+  syncRc(dt);
   syncWorld(dt, T);
   if ((++shadowTick) % 6 === 0 && !P.cellar) renderer.shadowMap.needsUpdate = true;   // only the people and the car move
   updateCamera(dt, T);
@@ -6107,7 +6676,7 @@ function zoneVisibility(){
 }
 function bakeStatic(){
   scene.updateMatrixWorld(true);
-  const live = new Set([soup.g, fridge.g, bron.group, makar.group, wife.group, dog.g, carGroup, bbw.group, moto.group, amb.group, crew.group, copVan.group, copCrew.group, copTalk, ragTrap.g, gunTrap.g, slipStars, bbwKeyObj, motoKeyObj, liz.g, liz.jar, liz.tongue, vac.g, keyObj, fireKeyObj, elecKeyObj, carKeyObj, crowObj, noteMesh,
+  const live = new Set([soup.g, fridge.g, bron.group, makar.group, wife.group, dog.g, carGroup, bbw.group, moto.group, rc.g, amb.group, crew.group, copVan.group, copCrew.group, copTalk, ragTrap.g, gunTrap.g, slipStars, bbwKeyObj, motoKeyObj, liz.g, liz.jar, liz.tongue, vac.g, keyObj, fireKeyObj, elecKeyObj, carKeyObj, crowObj, noteMesh,
     briefsOnDetector, frontDoor.pivot, gateLeaf.pivot, toiletDoor.pivot, firePanel.pivot, elecPanel.pivot, elecPanel.main, hatch.pivot,
     secret.pivot, secret.boards, secret.fallen, cel.valve, cel.bolt, fun.swing, fun.ring, fun.water, spagPack, house.userData.pendulum, house.userData.strip,
     ...PICKUPS.map(p => p.g), ...wardrobes.map(w => w.group), ...interiorDoors.map(d => d.pivot), ...(yard.userData.clothes || []),
