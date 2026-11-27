@@ -215,10 +215,27 @@ h2.good{color:var(--safe)}
 .cheats button small{color:var(--muted);font-size:12px}
 .cheats button[aria-pressed="true"]{border-color:var(--safe);box-shadow:inset 0 0 0 1px var(--safe)}
 .cheats button[aria-pressed="true"] span::after{content:"вкл";background:rgba(82,224,142,.18);color:var(--safe)}
-.orders-h{margin:4px 0 -6px;font-family:var(--display);font-weight:400;font-size:20px;color:var(--lamp)}
-.orders{display:flex;flex-wrap:wrap;gap:8px}
-.orders button{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--plate);font-size:14px}
-.orders button.done{border-color:var(--safe);box-shadow:inset 0 0 0 1px var(--safe)}
+/* the admin panel in a run: laid out like the one in «Побег от блогера», only blue */
+.ap{width:min(520px,100%);margin:auto 0;display:flex;flex-direction:column;gap:11px;padding:18px 22px 20px;border-radius:12px;
+  background:rgba(24,62,160,.86);border:2px solid rgba(170,205,255,.6);box-shadow:0 12px 40px rgba(0,0,0,.55);color:#eaf2ff;font-family:Arial,Helvetica,sans-serif}
+.ap h2{margin:0 0 4px;font:800 20px/1 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.ap-pick{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.ap-pick:has(> span){grid-template-columns:110px 1fr auto}
+.ap-pick > span,.ap-tog > span,.ap-slide > span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;text-align:right}
+.ap select{min-width:0;height:34px;padding:0 8px;border-radius:6px;border:0;background:#f4f7ff;color:#14213d;font:600 14px Arial,Helvetica,sans-serif}
+.ap-pick button,.ap-go{height:34px;padding:0 16px;border-radius:7px;border:2px solid #cfe0ff;background:#0f2a78;color:#fff;font:800 13px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ap-tog{display:grid;grid-template-columns:1fr 34px;gap:14px;align-items:center}
+.ap-tog button{width:30px;height:30px;justify-self:end;border-radius:6px;border:2px solid #cfe0ff;background:rgba(255,255,255,.08);color:#fff;font:800 18px/1 Arial,sans-serif}
+.ap-tog button[aria-pressed="true"]{background:#4a9bff}
+.ap-tog button[aria-pressed="true"]::after{content:"✓"}
+.ap-slide{display:grid;grid-template-columns:1fr 200px;gap:14px;align-items:center}
+.ap-slide > div{display:grid;grid-template-columns:1fr 1fr}
+.ap-slide input{grid-column:1/-1;width:100%;accent-color:#9cc6ff}
+.ap-slide small{font-size:10px;opacity:.8}
+.ap-slide small:last-child{text-align:right}
+#orderNote{margin:0;min-height:1.2em;font-size:13px;text-align:center;opacity:.9}
+.ap-go{align-self:center;height:40px;padding:0 26px;margin-top:4px;background:#2f6fd8}
+@media (max-width:460px){.ap-slide{grid-template-columns:1fr 150px}.ap-pick:has(> span){grid-template-columns:80px 1fr auto}}
 .danger-btn{border-color:rgba(255,59,47,.45);color:#ff8a80}
 #adminTag{display:none;align-self:flex-start;padding:3px 10px;font-family:var(--display);font-size:12px;letter-spacing:.08em;color:var(--safe);border-color:rgba(82,224,142,.45)}
 #adminTag.on{display:block}
@@ -417,15 +434,18 @@ h2.good{color:var(--safe)}
 
 <div id="slipVideo" hidden><i></i><i></i><span id="slipPlace"></span><p id="slipCaption"></p></div>
 <section class="screen" id="adminGame" hidden>
-  <div class="card">
-    <div class="eyebrow"><span class="rec">● ADMIN</span> · игра на паузе</div>
-    <h2>Админ-панель</h2>
-    <div class="cheats" id="cheatsGame"></div>
-    <h3 class="orders-h">Бронислав</h3><div class="orders" id="ordersB"></div>
-    <h3 class="orders-h">Макар</h3><div class="orders" id="ordersM"></div>
-    <h3 class="orders-h">Жена</h3><div class="orders" id="ordersW"></div>
-    <p class="hint" id="orderNote" aria-live="polite">Выбери, кому что сделать. Приказы выполняются, как только игра продолжится.</p>
-    <div class="row"><button class="go" id="adminResume" type="button">ПРОДОЛЖИТЬ ИГРУ</button></div>
+  <div class="ap" role="dialog" aria-labelledby="apTitle">
+    <h2 id="apTitle">Админ-панель</h2>
+    <div class="ap-pick"><select id="apSpawn" aria-label="Предмет"></select><button type="button" id="apCreate">Создать</button></div>
+    <div id="apToggles"></div>
+    <div class="ap-slide"><span>Размер тела</span><div><input type="range" id="apBody" min="0.5" max="2" step="0.05" value="1"><small>x0.5</small><small>x2.0</small></div></div>
+    <div class="ap-slide"><span>Размер Бронислава</span><div><input type="range" id="apBron" min="0.5" max="2" step="0.05" value="1"><small>x0.5</small><small>x2.0</small></div></div>
+    <div class="ap-slide"><span>Скорость игры</span><div><input type="range" id="apSpeed" min="0.5" max="2" step="0.05" value="1"><small>x0.5</small><small>x2.0</small></div></div>
+    <div class="ap-pick"><span>Бронислав</span><select id="ordersB" aria-label="Что делать Брониславу"></select><button type="button" data-who="B">Вперёд</button></div>
+    <div class="ap-pick"><span>Макар</span><select id="ordersM" aria-label="Что делать Макару"></select><button type="button" data-who="M">Вперёд</button></div>
+    <div class="ap-pick"><span>Жена</span><select id="ordersW" aria-label="Что делать жене"></select><button type="button" data-who="W">Вперёд</button></div>
+    <p id="orderNote" aria-live="polite"></p>
+    <button type="button" class="ap-go" id="adminResume">Продолжить игру</button>
   </div>
 </section>
 <div id="fade" aria-live="polite"><strong id="fadeTitle">Попытка 2 из 3</strong><p id="fadeText"></p></div>
@@ -4183,7 +4203,7 @@ function checkGiveaway(){
 function cheat(k){ return CHEATS[k] && adminUnlocked(); }
 function anyCheat(){ return adminUnlocked() && Object.values(CHEATS).some(Boolean); }
 function saveCheats(){ try { localStorage.setItem('pobeg-admin', JSON.stringify(CHEATS)); } catch (e) {} }
-function syncCheats(){ document.querySelectorAll('#cheats button, #cheatsGame button').forEach(b => b.setAttribute('aria-pressed', !!CHEATS[b.dataset.c])); }
+function syncCheats(){ document.querySelectorAll('#cheats button').forEach(b => b.setAttribute('aria-pressed', !!CHEATS[b.dataset.c])); }
 let adminFrom = 'startScreen';
 function showAdmin(from){
   if (!adminUnlocked()) return;
@@ -4191,7 +4211,12 @@ function showAdmin(from){
   $(from).hidden = true; $('adminScreen').hidden = false; $('adminPlay').focus();
 }
 /* ---- the admin panel inside a run: cheats on and off, and orders for Bronislav, Makar and his wife. P, the «Админ» button or Start on a gamepad ---- */
-$('cheatsGame').innerHTML = $('cheats').innerHTML;
+// sliders: your height, Bronislav's size and the speed of the whole game
+const ADMIN_TUNE = { body:1, bron:1, speed:1 };
+// the switches, the original's way: «Бронислав активен» is the freeze cheat turned round
+const AP_TOGGLES = [['fly', 'Режим полёта'], ['bron', 'Бронислав активен'], ['ghost', 'Невидимка'], ['god', 'Неуловимый'], ['fast', 'Турбо'], ['spawn', 'Спавн объектов'], ['key', 'Ключ в кармане']];
+$('apToggles').innerHTML = AP_TOGGLES.map(([k, label]) => `<div class="ap-tog"><span>${label}</span><button type="button" data-c="${k}" aria-label="${label}"></button></div>`).join('');
+function syncApToggles(){ document.querySelectorAll('#apToggles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === 'bron' ? !CHEATS.freeze : !!CHEATS[b.dataset.c])); }
 const ORDERS = {
   B: [['computer', 'Сесть за компьютер'], ['spaghetti', 'Ломать спагетти на кухне'], ['toilet', 'Пойти в туалет'], ['vlog', 'Снимать влог в зале'],
       ['snack', 'Пойти к холодильнику'], ['bedroom2', 'Переодеться наверху'], ['props', 'Снимать на зелёном фоне'], ['door', 'Проверить входную дверь'], ['dishes', 'Мыть посуду']],
@@ -4200,7 +4225,9 @@ const ORDERS = {
       ['ask', 'Позвать Бронислава мыть посуду'], ['belt', 'Отлупить Бронислава ремнём']],
 };
 function renderOrders(){
-  for (const who of ['B', 'M', 'W']) $('orders' + who).innerHTML = ORDERS[who].map(([k, label]) => `<button type="button" data-who="${who}" data-k="${k}">${label}</button>`).join('');
+  for (const who of ['B', 'M', 'W']) $('orders' + who).innerHTML = ORDERS[who].map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+  $('apSpawn').innerHTML = SPAWNABLE.map((d, i) => `<option value="${i}">${d.name}</option>`).join('');
+  for (const [id, k] of [['apBody', 'body'], ['apBron', 'bron'], ['apSpeed', 'speed']]) $(id).value = ADMIN_TUNE[k];
 }
 function orderBron(k){
   standUp(); vac.carried = false;
@@ -4225,18 +4252,25 @@ function orderWife(k){
   if (crossing) WF.after = 'go'; else WF.state = 'go';
 }
 $('adminGame').addEventListener('click', e => {
-  const c = e.target.closest('#cheatsGame button');
-  if (c){
-    CHEATS[c.dataset.c] = !CHEATS[c.dataset.c]; saveCheats(); syncCheats();
-    if (c.dataset.c === 'key' && CHEATS.key && !hasKey) giveKey();   // the key is in your pocket right away
+  const t = e.target.closest('#apToggles button');
+  if (t){
+    const k = t.dataset.c;
+    if (k === 'bron') CHEATS.freeze = !CHEATS.freeze; else CHEATS[k] = !CHEATS[k];
+    saveCheats(); syncCheats(); syncApToggles();
+    if (k === 'key' && CHEATS.key && !hasKey) giveKey();   // the key is in your pocket right away
     return;
   }
-  const o = e.target.closest('.orders button'); if (!o) return;
-  const who = o.dataset.who, k = o.dataset.k, label = o.textContent;
+  if (e.target.closest('#apCreate')){
+    const def = SPAWNABLE[+$('apSpawn').value];
+    if (def){ spawnObject(def); $('orderNote').textContent = `Создано: ${def.name}. Оно стоит перед тобой.`; }
+    return;
+  }
+  const o = e.target.closest('.ap-pick button[data-who]'); if (!o) return;
+  const who = o.dataset.who, sel = $('orders' + who), k = sel.value, label = sel.options[sel.selectedIndex].text;
   const note = who === 'B' ? orderBron(k) : who === 'M' ? orderMakar(k) : orderWife(k);
-  o.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('done', b === o));
   $('orderNote').textContent = note || `${{ B:'Бронислав', M:'Макар', W:'Жена' }[who]}: «${label.toLowerCase()}». Продолжи игру, чтобы увидеть.`;
 });
+for (const [id, k] of [['apBody', 'body'], ['apBron', 'bron'], ['apSpeed', 'speed']]) $(id).addEventListener('input', e => { ADMIN_TUNE[k] = +e.target.value; });
 let adminGameOpen = false;
 function openAdminGame(){
   if (state !== 'play' || !adminUnlocked() || adminGameOpen) return;
@@ -4245,8 +4279,9 @@ function openAdminGame(){
   for (const k in keys) keys[k] = false;
   runHeld = actHeld = false;
   adminGameOpen = true; state = 'adminPause'; setHud(false);   // the HUD and its hints would sit on top of the panel
-  syncCheats(); renderOrders();
-  $('orderNote').textContent = 'Выбери, кому что сделать. Приказы выполняются, как только игра продолжится.';
+  for (const id of ['banner', 'bubble', 'mbubble', 'wbubble']) $(id).classList.remove('on');
+  syncApToggles(); renderOrders();
+  $('orderNote').textContent = '';
   $('adminGame').hidden = false; $('adminResume').focus();
 }
 function closeAdminGame(){
@@ -6352,7 +6387,7 @@ function syncBron(dt, t){
   const g = bron.group;
   g.position.set(B.x, 0, B.z);
   const floorY = B.climb ? B.climbY : B.level ? Y2 : 0;
-  g.rotation.y = B.a;
+  g.rotation.y = B.a; g.scale.setScalar(ADMIN_TUNE.bron);
   const pose = B.pose;
   const moving = pose === 'walk' && (B.state === 'walk' || B.state === 'chase' || B.state === 'suspicious' || B.state === 'belted' || B.state === 'rccar');
   // the selfie-stick camera comes out only for the room tour
@@ -6502,7 +6537,7 @@ function updateCamera(dt, t){
     yaw = turnTo(yaw, Math.atan2(-hx, -hz), dt*6); pitch += (Math.atan2(hy, Math.hypot(hx, hz)) - pitch)*Math.min(1, dt*6);
   }
   if (state === 'winning'){ yaw = turnTo(yaw, Math.PI/2, dt*3); }
-  const targetEye = P.hidden && P.hidden !== 'menu' ? 1.55 : P.crouch ? 1.0 : 1.6;
+  const targetEye = (P.hidden && P.hidden !== 'menu' ? 1.55 : P.crouch ? 1.0 : 1.6)*(P.hidden ? 1 : Math.min(ADMIN_TUNE.body, 1.5));   // tall, but still under the ceiling
   P.eye += (targetEye - P.eye)*Math.min(1, dt*8);
   const bob = P.moving && !P.fy ? Math.sin(P.bob)*.035 : 0;
   camera.position.set(P.x, P.eye + bob + (P.fy || 0) + (P.cellar ? CEL.y : 0) + (P.level ? Y2 : 0), P.z);
@@ -6593,7 +6628,7 @@ let T = 0, shadowTick = 0, ftAvg = 16, adaptT = 0;
 renderer.shadowMap.needsUpdate = true;
 function frame(){
   requestAnimationFrame(frame);
-  const raw = clock.getDelta(), dt = Math.min(raw, .05);
+  const raw = clock.getDelta(), dt = Math.min(raw, .05)*ADMIN_TUNE.speed;
   pollPad(dt);
   // dynamic resolution: drop pixel density on slow GPUs, raise it back when there is headroom
   ftAvg = ftAvg*.94 + Math.min(raw, .1)*1000*.06; adaptT += raw;
