@@ -218,7 +218,9 @@ h2.good{color:var(--safe)}
 /* the admin panel in a run: laid out like the one in «Побег от блогера», only blue */
 .ap{width:min(520px,100%);margin:auto 0;display:flex;flex-direction:column;gap:11px;padding:18px 22px 20px;border-radius:12px;
   background:rgba(24,62,160,.86);border:2px solid rgba(170,205,255,.6);box-shadow:0 12px 40px rgba(0,0,0,.55);color:#eaf2ff;font-family:Arial,Helvetica,sans-serif}
-.ap h2{margin:0 0 4px;font:800 20px/1 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.ap h2{margin:0 0 4px;font:800 20px/1 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
+.ap-logo{width:36px;height:36px;flex:none}
+.ap-ico{width:1.25em;height:1.25em;vertical-align:-.3em;margin-right:6px}
 .ap-pick{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .ap-pick:has(> span){grid-template-columns:110px 1fr auto}
 .ap-pick > span,.ap-tog > span,.ap-slide > span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;text-align:right}
@@ -321,6 +323,20 @@ h2.good{color:var(--safe)}
   el.addEventListener('animationend', e => { if (e.animationName === 'introOut') done(); });
 })();
 </script>
+<!-- the admin panel's logo: a joystick and a nut on a blue tile -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="apLogoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset="1" stop-color="#1c3aa8"/></linearGradient></defs>
+  <symbol id="adminLogo" viewBox="0 0 64 64">
+    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#apLogoBg)" stroke="#cfe0ff" stroke-width="2.5"/>
+    <path d="M54 21L48.5 30.5H37.5L32 21L37.5 11.5H48.5Z" fill="#cfe0ff" stroke="#0f2a78" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="43" cy="21" r="4.4" fill="#1c3aa8"/>
+    <path d="M27 45L21.5 27" stroke="#eaf2ff" stroke-width="4.5" stroke-linecap="round"/>
+    <rect x="11" y="43" width="32" height="11" rx="4.5" fill="#0f2a78" stroke="#cfe0ff" stroke-width="2"/>
+    <circle cx="36.5" cy="48.5" r="2.4" fill="#ffd23a"/>
+    <circle cx="20.5" cy="24" r="7.5" fill="#ff4d4d" stroke="#fff" stroke-width="2"/>
+    <circle cx="18" cy="21.5" r="2.2" fill="#fff" opacity=".6"/>
+  </symbol>
+</svg>
 <div id="game"><canvas id="view" tabindex="-1"></canvas></div>
 <div id="closet" hidden><div class="door"></div><div class="gap"></div><div class="door"></div></div>
 <div id="vignette"></div>
@@ -341,7 +357,7 @@ h2.good{color:var(--safe)}
   <div class="status plate" id="status"><span class="label">Бронислав</span><b id="statusText">сидит за компьютером</b></div>
   <button id="mute" class="plate" type="button">Звук: вкл</button>
   <button id="spawnBtn" class="plate" type="button" hidden>Спавн объектов (B)</button>
-  <button id="adminGameBtn" class="plate" type="button" hidden>Админ (P)</button>
+  <button id="adminGameBtn" class="plate" type="button" hidden><svg class="ap-ico" aria-hidden="true"><use href="#adminLogo"/></svg>Админ (P)</button>
 </div>
 <div class="hud" id="eye">
   <svg viewBox="0 0 38 24" aria-hidden="true"><path d="M2 12C8 3 30 3 36 12C30 21 8 21 2 12Z" fill="none" stroke="#f0e4ce" stroke-width="2.4"/><circle cx="19" cy="12" r="5" fill="#f0e4ce"/></svg>
@@ -378,7 +394,7 @@ h2.good{color:var(--safe)}
       <button class="ghost" id="joyBtn" type="button" aria-pressed="true">Джойстик: вкл</button>
       <button class="ghost" id="timeBtn" type="button" aria-pressed="false">Время: день</button>
       <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/20</span></button>
-      <button class="ghost" id="adminBtn" type="button" hidden>Админ-панель</button>
+      <button class="ghost" id="adminBtn" type="button" hidden><svg class="ap-ico" aria-hidden="true"><use href="#adminLogo"/></svg>Админ-панель</button>
       <button class="ghost" id="adsBtn" type="button">Награды за рекламу</button>
     </div>
   </div>
@@ -412,7 +428,7 @@ h2.good{color:var(--safe)}
 <section class="screen" id="adminScreen" hidden>
   <div class="card">
     <div class="eyebrow"><span class="rec">● ADMIN</span> · все концовки открыты</div>
-    <h2>Админ-панель</h2>
+    <h2><svg class="ap-ico" aria-hidden="true"><use href="#adminLogo"/></svg>Админ-панель</h2>
     <p class="lede">Читы работают в следующем забеге. Бронислав об этом не узнает.</p>
     <div class="cheats" id="cheats">
       <button type="button" data-c="ghost" aria-pressed="false"><span>Невидимка</span><small>Бронислав тебя не видит и не слышит</small></button>
@@ -435,7 +451,7 @@ h2.good{color:var(--safe)}
 <div id="slipVideo" hidden><i></i><i></i><span id="slipPlace"></span><p id="slipCaption"></p></div>
 <section class="screen" id="adminGame" hidden>
   <div class="ap" role="dialog" aria-labelledby="apTitle">
-    <h2 id="apTitle">Админ-панель</h2>
+    <h2 id="apTitle"><svg class="ap-logo" aria-hidden="true"><use href="#adminLogo"/></svg>Админ-панель</h2>
     <div class="ap-pick"><select id="apSpawn" aria-label="Предмет"></select><button type="button" id="apCreate">Создать</button></div>
     <div id="apToggles"></div>
     <div class="ap-slide"><span>Размер тела</span><div><input type="range" id="apBody" min="0.5" max="2" step="0.05" value="1"><small>x0.5</small><small>x2.0</small></div></div>
