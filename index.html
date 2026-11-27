@@ -4147,7 +4147,7 @@ function renderEndings(){
   const open = adminUnlocked();
   $('adminGate').className = 'admin-gate' + (open ? ' open' : '');
   $('adminGate').innerHTML = open
-    ? `<p>Все концовки открыты — тебе доступна админ-панель.</p><button class="ghost" id="adminGateBtn" type="button">Открыть админ-панель</button>`
+    ? `<p>Админ-панель твоя навсегда.</p><button class="ghost" id="adminGateBtn" type="button">Открыть админ-панель</button>`
     : `<p>Открой все ${ENDINGS.length} концовки, чтобы получить админ-панель. Осталось: ${ENDINGS.length - have.length}.</p><div class="bar"><i style="width:${have.length/ENDINGS.length*100}%"></i></div>`;
   $('adminBtn').hidden = !open;
   $('endingsReset').hidden = !have.length;
@@ -4161,7 +4161,25 @@ let endingsFrom = 'startScreen';
 /* ---- admin panel: unlocked once every ending has been seen ---- */
 const CHEATS = { ghost:false, god:false, freeze:false, fast:false, fly:false, spawn:false, key:false };
 try { const saved = JSON.parse(localStorage.getItem('pobeg-admin') || '{}'); for (const k in CHEATS) CHEATS[k] = !!saved[k]; } catch (e) {}
-function adminUnlocked(){ const have = openedEndings(); return ENDINGS.every(e => have.includes(e.id)); }
+// once yours, the panel stays yours: new endings added later do not take it back, nor does resetting them.
+// Earned with every ending (or with the first 15, so whoever had it before more were added keeps it),
+// or given away to iPhones, iPads and Macs that opened the game during the giveaway window
+const ADMIN_GIVEAWAY = { from:Date.parse('2026-11-27T20:00:00+04:00'), to:Date.parse('2026-11-27T20:10:00+04:00') };
+const isApple = /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function adminForever(){ try { return localStorage.getItem('pobeg-admin-forever') === '1'; } catch (e) { return false; } }
+function keepAdmin(){ try { localStorage.setItem('pobeg-admin-forever', '1'); } catch (e) {} }
+function adminUnlocked(){
+  if (adminForever()) return true;
+  const have = openedEndings();
+  if (ENDINGS.every(e => have.includes(e.id)) || Array.from({ length:15 }, (_, i) => i + 1).every(id => have.includes(id))){ keepAdmin(); return true; }
+  return false;
+}
+function checkGiveaway(){
+  const now = Date.now();
+  if (!isApple || now < ADMIN_GIVEAWAY.from || now >= ADMIN_GIVEAWAY.to || adminForever()) return;
+  keepAdmin(); renderEndings(); if (state === 'play') setHud(true);
+  banner('Ты зашёл вовремя! Админ-панель теперь твоя навсегда', 'good', 6);
+}
 function cheat(k){ return CHEATS[k] && adminUnlocked(); }
 function anyCheat(){ return adminUnlocked() && Object.values(CHEATS).some(Boolean); }
 function saveCheats(){ try { localStorage.setItem('pobeg-admin', JSON.stringify(CHEATS)); } catch (e) {} }
@@ -4250,7 +4268,7 @@ $('adminBack').addEventListener('click', () => { $('adminScreen').hidden = true;
 $('adminOff').addEventListener('click', () => { for (const k in CHEATS) CHEATS[k] = false; saveCheats(); syncCheats(); });
 $('adminPlay').addEventListener('click', () => { $('adminScreen').hidden = true; startRun(); });
 function resetEndings(){
-  if (!confirm(adminUnlocked() ? 'Сбросить все открытые концовки? Админ-панель снова закроется.' : 'Сбросить все открытые концовки?')) return false;
+  if (!confirm(adminUnlocked() ? 'Сбросить все открытые концовки? Админ-панель останется у тебя.' : 'Сбросить все открытые концовки?')) return false;
   try { localStorage.removeItem('pobeg-endings'); } catch (e) {}
   return true;
 }
@@ -6764,6 +6782,7 @@ bakeStatic();
 const cellarLights = []; cellar.traverse(o => { if (o.isLight){ cellarLights.push(o); o.visible = false; } });
 
 toMenu();
+checkGiveaway(); setInterval(checkGiveaway, 5000);
 frame();
 })();
 </script>
