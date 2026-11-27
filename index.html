@@ -323,18 +323,15 @@ h2.good{color:var(--safe)}
   el.addEventListener('animationend', e => { if (e.animationName === 'introOut') done(); });
 })();
 </script>
-<!-- the admin panel's logo: a joystick and a nut on a blue tile -->
+<!-- the admin panel's logo: a crossed hammer and wrench, as in «Побег от блогера», in blue -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs><linearGradient id="apLogoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset="1" stop-color="#1c3aa8"/></linearGradient></defs>
   <symbol id="adminLogo" viewBox="0 0 64 64">
-    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#apLogoBg)" stroke="#cfe0ff" stroke-width="2.5"/>
-    <path d="M54 21L48.5 30.5H37.5L32 21L37.5 11.5H48.5Z" fill="#cfe0ff" stroke="#0f2a78" stroke-width="1.5" stroke-linejoin="round"/>
-    <circle cx="43" cy="21" r="4.4" fill="#1c3aa8"/>
-    <path d="M27 45L21.5 27" stroke="#eaf2ff" stroke-width="4.5" stroke-linecap="round"/>
-    <rect x="11" y="43" width="32" height="11" rx="4.5" fill="#0f2a78" stroke="#cfe0ff" stroke-width="2"/>
-    <circle cx="36.5" cy="48.5" r="2.4" fill="#ffd23a"/>
-    <circle cx="20.5" cy="24" r="7.5" fill="#ff4d4d" stroke="#fff" stroke-width="2"/>
-    <circle cx="18" cy="21.5" r="2.2" fill="#fff" opacity=".6"/>
+    <g fill="#2f7bff" stroke="#eaf2ff" stroke-width="2.4" stroke-linejoin="round">
+      <!-- the wrench, its open jaw to the top right -->
+      <path transform="rotate(45 32 32)" d="M22 14Q22 5 27 4.5L28 4.5V13H36V4.5L37 4.5Q42 5 42 14Q42 22 36 23.5V55Q36 60 32 60Q28 60 28 55V23.5Q22 22 22 14Z"/>
+      <!-- the hammer, its head to the top left -->
+      <g transform="rotate(-45 32 32)"><rect x="28.8" y="16" width="6.4" height="44" rx="3.2"/><rect x="15" y="5" width="34" height="13" rx="3"/></g>
+    </g>
   </symbol>
 </svg>
 <div id="game"><canvas id="view" tabindex="-1"></canvas></div>
