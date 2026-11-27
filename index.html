@@ -69,8 +69,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 .status.warn b{color:var(--lamp)}
 .status.danger{border-color:var(--alarm);background:rgba(60,8,8,.86)}
 .status.danger b{color:#ff8a80}
-#mute,#spawnBtn{pointer-events:auto;padding:6px 10px;font-size:13px}
-#spawnBtn{border-color:rgba(82,224,142,.45);color:var(--safe)}
+#mute{pointer-events:auto;padding:6px 10px;font-size:13px}
 #spawnMenu .card{width:min(900px,100%)}
 .pc{width:min(720px,100%);background:linear-gradient(160deg,#123a6a,#0b1f3a);border:12px solid #1c1c20;border-radius:14px;padding:26px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .pc-login{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center}
@@ -227,6 +226,7 @@ h2.good{color:var(--safe)}
 #adminGameBtn:hover svg,#adminGameBtn:focus-visible svg{transform:scale(1.08)}
 .ap-pick{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .ap-pick:has(> span){grid-template-columns:110px 1fr auto}
+.ap-spawn{grid-template-columns:1fr auto auto}
 .ap-pick > span,.ap-tog > span,.ap-slide > span{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;text-align:right}
 .ap select{min-width:0;height:34px;padding:0 8px;border-radius:6px;border:0;background:#f4f7ff;color:#14213d;font:600 14px Arial,Helvetica,sans-serif}
 .ap-pick button,.ap-go{height:34px;padding:0 16px;border-radius:7px;border:2px solid #cfe0ff;background:#0f2a78;color:#fff;font:800 13px Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -357,7 +357,6 @@ h2.good{color:var(--safe)}
 <div class="hud" id="hudTR" hidden>
   <div class="status plate" id="status"><span class="label">Бронислав</span><b id="statusText">сидит за компьютером</b></div>
   <button id="mute" class="plate" type="button">Звук: вкл</button>
-  <button id="spawnBtn" class="plate" type="button" hidden>Спавн объектов (B)</button>
   <button id="adminGameBtn" type="button" hidden aria-label="Админ-панель" title="Админ-панель"><svg aria-hidden="true"><use href="#adminLogo"/></svg></button>
 </div>
 <div class="hud" id="eye">
@@ -453,7 +452,7 @@ h2.good{color:var(--safe)}
 <section class="screen" id="adminGame" hidden>
   <div class="ap" role="dialog" aria-labelledby="apTitle">
     <h2 id="apTitle"><svg class="ap-logo" aria-hidden="true"><use href="#adminLogo"/></svg>Админ-панель</h2>
-    <div class="ap-pick"><select id="apSpawn" aria-label="Предмет"></select><button type="button" id="apCreate">Создать</button></div>
+    <div class="ap-pick ap-spawn"><select id="apSpawn" aria-label="Предмет"></select><button type="button" id="apCreate">Создать</button><button type="button" id="apClear">Убрать</button></div>
     <div id="apToggles"></div>
     <div class="ap-slide"><span>Размер тела</span><div><input type="range" id="apBody" min="0.5" max="2" step="0.05" value="1"><small>x0.5</small><small>x2.0</small></div></div>
     <div class="ap-slide"><span>Размер Бронислава</span><div><input type="range" id="apBron" min="0.5" max="2" step="0.05" value="1"><small>x0.5</small><small>x2.0</small></div></div>
@@ -4078,7 +4077,6 @@ function closeSpawn(){ spawnOpen = false; $('spawnMenu').hidden = true; try { ca
   $('spawnClose').addEventListener('click', closeSpawn);
   $('spawnUndo').addEventListener('click', () => { undoSpawn(); });
   $('spawnClear').addEventListener('click', () => { clearSpawns(); });
-  $('spawnBtn').addEventListener('click', () => spawnOpen ? closeSpawn() : openSpawn());
 }
 
 /* ================= input ================= */
@@ -4231,7 +4229,7 @@ function showAdmin(from){
 // sliders: your height, Bronislav's size and the speed of the whole game
 const ADMIN_TUNE = { body:1, bron:1, speed:1 };
 // the switches, the original's way: «Бронислав активен» is the freeze cheat turned round
-const AP_TOGGLES = [['fly', 'Режим полёта'], ['bron', 'Бронислав активен'], ['ghost', 'Невидимка'], ['god', 'Неуловимый'], ['fast', 'Турбо'], ['spawn', 'Спавн объектов'], ['key', 'Ключ в кармане']];
+const AP_TOGGLES = [['fly', 'Режим полёта'], ['bron', 'Бронислав активен'], ['ghost', 'Невидимка'], ['god', 'Неуловимый'], ['fast', 'Турбо'], ['key', 'Ключ в кармане']];
 $('apToggles').innerHTML = AP_TOGGLES.map(([k, label]) => `<div class="ap-tog"><span>${label}</span><button type="button" data-c="${k}" aria-label="${label}"></button></div>`).join('');
 function syncApToggles(){ document.querySelectorAll('#apToggles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === 'bron' ? !CHEATS.freeze : !!CHEATS[b.dataset.c])); }
 const ORDERS = {
@@ -4275,6 +4273,11 @@ $('adminGame').addEventListener('click', e => {
     if (k === 'bron') CHEATS.freeze = !CHEATS.freeze; else CHEATS[k] = !CHEATS[k];
     saveCheats(); syncCheats(); syncApToggles();
     if (k === 'key' && CHEATS.key && !hasKey) giveKey();   // the key is in your pocket right away
+    return;
+  }
+  if (e.target.closest('#apClear')){
+    const n = spawned.length; clearSpawns(true);
+    $('orderNote').textContent = n ? `Убрано созданных предметов: ${n}.` : 'Ты ещё ничего не создал.';
     return;
   }
   if (e.target.closest('#apCreate')){
@@ -4435,7 +4438,6 @@ function speak(text, mood = 'calm', priority = 1, fixedVol, who = B){
 function setHud(on){
   for (const id of ['hudTL','hudTR','cross','inv']) $(id).hidden = !on;
   const showJoy = on && (isTouch || joyOn);
-  $('spawnBtn').hidden = !(on && cheat('spawn'));
   $('adminGameBtn').hidden = !(on && adminUnlocked());
   document.body.classList.toggle('joy', showJoy);
   for (const id of ['stick','btnAct','btnRun','btnCrouch']) $(id).hidden = !showJoy;
