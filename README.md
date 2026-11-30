@@ -34,7 +34,7 @@ There is also an on-screen joystick (toggle it in the main menu).
 
 ## Endings
 
-There are 20 endings, four of them with Makar, who lives in the basement. Unlocking all of them opens the admin panel with cheats: invisibility, flying, object spawning and more. During a run, P opens it too: switch cheats on and off and send Bronislav, Makar and his wife wherever you like. You can reset your endings at any time on the endings screen.
+There are 22 endings, four of them with Makar, who lives in the basement. Unlocking all of them opens the admin panel with cheats: invisibility, flying, object spawning and more. During a run, P opens it too: switch cheats on and off and send Bronislav, Makar and his wife wherever you like. You can reset your endings at any time on the endings screen.
 
 ## Tech
 
