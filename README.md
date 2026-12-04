@@ -16,7 +16,7 @@ Open `index.html` in a modern browser (Chrome, Edge, Safari, Firefox). Everythin
 | Crouch | C | B |
 | Use / pick up | E | A |
 | Mute | M | — |
-| Fire the blaster (ad reward) | F / click | X |
+| Fire the blaster (all endings open) | F / click | X |
 | Admin panel during a run (all endings open) | P | Start |
 
 There is also an on-screen joystick (toggle it in the main menu).
@@ -27,9 +27,9 @@ There is also an on-screen joystick (toggle it in the main menu).
 - **Лёгкий** — 3 attempts.
 - **Сложный** — 1 attempt.
 
-## Rewards and toys
+## Toys
 
-- **BM ads**: in the main menu, «Награды за рекламу» plays a short BM ad and gives you a reward for every run. For now it is a foam blaster: a hit leaves Bronislav dazed for 3 seconds.
+- **Blaster**: the reward for opening every ending, yours in every run from then on. A hit leaves Bronislav dazed for 3 seconds.
 - **RC car**: it is in Bronislav's bedroom upstairs; its remote is somewhere downstairs. With both, put the car down and Bronislav chases it.
 
 ## Endings

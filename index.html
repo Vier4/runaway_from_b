@@ -267,20 +267,16 @@ h2.good{color:var(--safe)}
 #adminTag.on{display:block}
 #fade{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--night);opacity:0;pointer-events:none;transition:opacity .45s;text-align:center}
 #fade.on{opacity:1}
-/* rewards for watching a BM ad, and the ad player itself */
-.bm-badge{display:inline-block;padding:0 7px;border-radius:6px;background:#1c3aa8;color:#fff;font-family:var(--display);letter-spacing:.06em}
+/* the reward for opening every ending */
 .rewards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .rewards li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--plate)}
 .rewards svg{flex:none;width:44px;height:44px}
 .rewards div{flex:1;min-width:0}
 .rewards b{display:block;font-size:17px}
 .rewards p{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
-.rewards .got{color:var(--safe);font-weight:600;white-space:nowrap}
-.rewards .go{flex:none;padding:10px 16px;font-size:15px}
-#adPlayer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(5,6,14,.94)}
-#adPlayer[hidden]{display:none}
-#adPlayer canvas{width:min(100%,960px);height:auto;aspect-ratio:16/9;border-radius:12px;background:#0b1440}
-.ad-top{width:min(100%,960px);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--chalk)}
+.rewards .got,.rewards .left{font-weight:600;white-space:nowrap}
+.rewards .got{color:var(--safe)}
+.rewards .left{color:var(--lamp)}
 #slipVideo{position:fixed;inset:0;z-index:8;pointer-events:none}
 #slipVideo[hidden]{display:none}
 #slipVideo i{position:absolute;left:0;right:0;height:11vh;background:#000}
@@ -416,25 +412,19 @@ h2.good{color:var(--safe)}
       <button class="ghost" id="timeBtn" type="button" aria-pressed="false">Время: день</button>
       <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/22</span></button>
       <button class="ghost" id="adminBtn" type="button" hidden><svg class="ap-ico" aria-hidden="true"><use href="#adminLogo"/></svg>Админ-панель</button>
-      <button class="ghost" id="adsBtn" type="button">Награды за рекламу</button>
+      <button class="ghost" id="rewardBtn" type="button">Награда за все концовки</button>
     </div>
   </div>
 </section>
 
-<section class="screen" id="adsScreen" hidden>
+<section class="screen" id="rewardScreen" hidden>
   <div class="card">
-    <div class="eyebrow">реклама за награды</div>
-    <h2>Награды за рекламу</h2>
-    <p class="lede">Посмотри короткую рекламу, и предмет будет у тебя в каждом забеге.</p>
-    <ul class="rewards" id="rewardsList"></ul>
-    <div class="row"><button class="ghost" id="adsBack" type="button">Назад</button></div>
+    <h2>Награда за все концовки</h2>
+    <p class="lede">Открой все концовки, и бластер будет у тебя в каждом забеге.</p>
+    <ul class="rewards" id="rewardList"></ul>
+    <div class="row"><button class="ghost" id="rewardBack" type="button">Назад</button></div>
   </div>
 </section>
-<div id="adPlayer" hidden>
-  <div class="ad-top"><span><span class="bm-badge" id="adBrand">BM</span> Реклама</span><span id="adCount"></span></div>
-  <canvas id="adCanvas" width="640" height="360"></canvas>
-  <div class="row"><button class="go" id="adClose" type="button" hidden>Забрать награду</button><button class="ghost" id="adSkip" type="button" hidden>Пропустить</button></div>
-</div>
 
 <section class="screen" id="endingsScreen" hidden>
   <div class="card">
@@ -4325,7 +4315,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyB' && state === 'play' && !e.repeat){ spawnOpen ? closeSpawn() : openSpawn(); }
   if (e.code === 'Escape' && spawnOpen) closeSpawn();
   if ((e.code === 'Escape' || e.code === 'KeyP') && adminGameOpen && !e.repeat && state === 'adminPause'){ e.preventDefault(); closeAdminGame(); }
-  if ((e.code === 'Enter') && (state === 'menu' || state === 'over' || state === 'won') && $('endingsScreen').hidden && $('adminScreen').hidden && $('adsScreen').hidden && $('adPlayer').hidden && document.activeElement?.tagName !== 'BUTTON') ($('startScreen').hidden ? startRun : startWithAd)();
+  if ((e.code === 'Enter') && (state === 'menu' || state === 'over' || state === 'won') && $('endingsScreen').hidden && $('adminScreen').hidden && $('rewardScreen').hidden && document.activeElement?.tagName !== 'BUTTON') startRun();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; runHeld = actHeld = false; dragLook = false; });
@@ -4545,7 +4535,7 @@ $('adminBack').addEventListener('click', () => { $('adminScreen').hidden = true;
 $('adminOff').addEventListener('click', () => { for (const k in CHEATS) CHEATS[k] = false; saveCheats(); syncCheats(); });
 $('adminPlay').addEventListener('click', () => { $('adminScreen').hidden = true; startRun(); });
 function resetEndings(){
-  if (!confirm(adminUnlocked() ? 'Сбросить все открытые концовки? Админ-панель останется у тебя.' : 'Сбросить все открытые концовки?')) return false;
+  if (!confirm(blasterUnlocked() ? 'Сбросить все открытые концовки? Админ-панель и бластер останутся у тебя.' : adminUnlocked() ? 'Сбросить все открытые концовки? Админ-панель останется у тебя.' : 'Сбросить все открытые концовки?')) return false;
   try { localStorage.removeItem('pobeg-endings'); } catch (e) {}
   return true;
 }
@@ -4576,7 +4566,7 @@ $('diff').addEventListener('click', e => {
 });
 function toggleMute(){ muted = !muted; $('mute').textContent = muted ? 'Звук: выкл' : 'Звук: вкл'; if (muted && VOICE.ok) speechSynthesis.cancel(); }
 $('mute').addEventListener('click', toggleMute);
-$('goBtn').addEventListener('click', () => startWithAd());
+$('goBtn').addEventListener('click', startRun);
 $('endingsBtn').addEventListener('click', () => showEndings('startScreen'));
 function syncJoyBtn(){ $('joyBtn').textContent = 'Джойстик: ' + (joyOn ? 'вкл' : 'выкл'); $('joyBtn').setAttribute('aria-pressed', joyOn); }
 $('joyBtn').addEventListener('click', () => { joyOn = !joyOn; try { localStorage.setItem('pobeg-joy', joyOn ? 'on' : 'off'); } catch (e) {} syncJoyBtn(); });
@@ -4603,9 +4593,7 @@ function pollPad(dt){
   pad.run = b(7) || b(10); pad.act = b(0); pad.up = b(5); pad.down = b(4);
   if (edge(0)){
     if (state === 'play') doAction();
-    else if (!$('adPlayer').hidden){ if (!$('adClose').hidden || !$('adSkip').hidden) endAd(); }
-    else if (!$('startScreen').hidden) startWithAd();
-    else if (!$('endScreen').hidden) startRun();
+    else if (!$('startScreen').hidden || !$('endScreen').hidden) startRun();
   }
   if (edge(1) && state === 'play') crouchToggle = !crouchToggle;
   if (edge(2) && state === 'play') fireBlaster();
@@ -4750,7 +4738,7 @@ function resetWorld(){
   resetLizard(); resetVac(); resetWife(); resetKid();
   resetMakar(); P.cellar = false; hatch.open = 0; boltP = 0; cel.bolt.position.x = CEL.door.x + .12; valveP = 0; waterOff = false;
   inv = []; invKey = '-'; darts = 0; blastCd = 0;
-  if (ownedRewards().includes('blaster')){ inv.push('blaster'); darts = BLASTER.darts; }
+  if (blasterUnlocked()){ inv.push('blaster'); darts = BLASTER.darts; }
   { const sp = pick(RC_REMOTE_SPOTS), it = PICKUPS.find(p => p.id === 'rcremote'); it.x = sp.x; it.z = sp.z; it.y = sp.y; it.g.position.set(sp.x, sp.y, sp.z); }
   rc.on = false; rc.g.visible = false;
   for (const d of flying) scene.remove(d.g); flying.length = 0;
@@ -4768,8 +4756,8 @@ function resetWorld(){
   placeMotoKey();
 }
 function startRun(){
-  initAudio(); adDue = AD_EVERY; endPending = false;
-  if (adminGameOpen){ adminGameOpen = false; $('adminGame').hidden = true; }   // an ad every 3 minutes of play; a run from the main menu gets its first one sooner (startWithAd)
+  initAudio();
+  if (adminGameOpen){ adminGameOpen = false; $('adminGame').hidden = true; }
   if (VOICE.ok){ try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
   resetWorld();
   Object.assign(P, { x:3.0, z:3.7, crouch:false, fy:0, hidden:null, moving:false, noisy:false, bob:0, eye:1.6, cellar:false, level:0 });
@@ -4939,7 +4927,7 @@ function updateCops(dt){
   if (at(S.end - .9)){ $('fadeTitle').textContent = 'Бронислава забрала полиция!'; $('fadeText').textContent = 'Пока все смотрели на мигалки, ты спокойно выходишь на улицу.'; $('fade').classList.add('on'); }
   if (t >= S.end){ $('slipVideo').hidden = true; endRun(18); }
 }
-/* ---- бластер (a reward for watching a BM ad): foam darts; a hit leaves Bronislav dazed for 3 seconds, his wife lets you go ---- */
+/* ---- бластер (the reward for opening every ending): foam darts; a hit leaves Bronislav dazed for 3 seconds, his wife lets you go ---- */
 const BLASTER = { darts:6, cd:.45, speed:18, range:14 };
 let darts = 0, blastCd = 0;
 const flying = [];
@@ -4971,7 +4959,8 @@ function fireBlaster(){
     }
   }
   const g = new THREE.Group(), body = new THREE.Mesh(dartGeoBody, dartBody), tip = new THREE.Mesh(dartGeoTip, dartTip);
-  body.rotation.x = Math.PI/2; tip.position.z = .05;   // lookAt turns +z to the target g.add(body, tip); g.position.copy(from); g.lookAt(from.clone().add(dir)); scene.add(g);
+  body.rotation.x = Math.PI/2; tip.position.z = .05;   // lookAt turns +z to the target
+  g.add(body, tip); g.position.copy(from); g.lookAt(from.clone().add(dir)); scene.add(g);
   flying.push({ g, from, to:from.clone().addScaledVector(dir, ht), t:0, dur:Math.max(.05, ht/BLASTER.speed), hit:hit && hit.who, life:1.5 });
 }
 function updateDarts(dt){
@@ -4998,6 +4987,21 @@ function dartHit(who){
     if (WF.state === 'chase'){ wifeStandUp(); Object.assign(WF, { state:'stun', stunT:2.5, meter:0 }); banner('Попал! Жена Бронислава тебя отпустила', 'good', 1.8); }
   }
 }
+// once yours, it stays yours, like the admin panel: resetting the endings does not take it back
+function blasterUnlocked(){
+  try { if (localStorage.getItem('pobeg-blaster') === '1') return true; } catch (e) {}
+  const have = openedEndings();
+  if (!ENDINGS.every(e => have.includes(e.id))) return false;
+  try { localStorage.setItem('pobeg-blaster', '1'); } catch (e) {}
+  return true;
+}
+function showReward(){
+  $('rewardList').innerHTML = `<li>${INV_DEFS.blaster.icon}<div><b>Бластер</b><p>Стреляет мягкими пулями: F, клик или кнопка «ОГОНЬ». Попадёшь в Бронислава, и он растеряется на 3 секунды. ${BLASTER.darts} пуль на забег.</p></div>`
+    + (blasterUnlocked() ? '<span class="got">Получено ✓</span>' : `<span class="left">${openedEndings().length} из ${ENDINGS.length}</span>`) + '</li>';
+  $('startScreen').hidden = true; $('rewardScreen').hidden = false; $('rewardBack').focus();
+}
+$('rewardBtn').addEventListener('click', showReward);
+$('rewardBack').addEventListener('click', () => { $('rewardScreen').hidden = true; $('startScreen').hidden = false; });
 /* ---- машинка на пульте: put it down with the remote in your pocket and it races off; Bronislav drops everything and chases it ---- */
 const RC = { home:{ x:11.0, z:3.6 }, battery:20, speed:2.6 };
 const RC_CHASE = ['Э! Чья машинка?! А ну стой!','Моя машинка сама поехала?!','Стоять! Ща поймаю!'];
@@ -5058,249 +5062,6 @@ function syncRc(dt){
   if (!rc.g.visible) return;
   rc.g.position.set(rc.x, (rc.level ? Y2 : 0) + (rc.on ? Math.abs(Math.sin(rc.phase*3))*.01 : 0), rc.z); rc.g.rotation.y = rc.a;
 }
-/* ---- реклама BM: watch a short ad, keep the reward for every run ---- */
-const REWARDS = [
-  { id:'blaster', name:'Бластер', text:'Стреляет мягкими пулями: F, клик или кнопка «ОГОНЬ». Попадёшь в Бронислава, и он растеряется на 3 секунды. 6 пуль на забег.' },
-];
-const AD_LEN = 20;
-function ownedRewards(){ try { return JSON.parse(localStorage.getItem('pobeg-rewards') || '[]'); } catch (e) { return []; } }
-function grantReward(id){ const o = ownedRewards(); if (!o.includes(id)){ o.push(id); try { localStorage.setItem('pobeg-rewards', JSON.stringify(o)); } catch (e) {} } }
-function renderRewards(){
-  const o = ownedRewards();
-  $('rewardsList').innerHTML = REWARDS.map(r => `<li>${INV_DEFS[r.id].icon}<div><b>${r.name}</b><p>${r.text}</p></div>`
-    + (o.includes(r.id) ? '<span class="got">Получено ✓</span>' : `<button class="go" type="button" data-ad="${r.id}">▶ Реклама</button>`) + '</li>').join('');
-}
-let adsFrom = 'startScreen', adT = 0, adFor = null, adGiven = false, adThen = null, adJingle = null, adKind = 'bm';
-const AD_SKIP = 10;   // the ad in a run can be skipped after this many seconds; a reward ad cannot
-function showAds(from){ renderRewards(); preloadAdSongs(); adsFrom = from; $(from).hidden = true; $('adsScreen').hidden = false; $('adsBack').focus(); }
-// id: the reward it earns, or null for the ad that plays before a run; then: what happens once it is over
-function playAd(id, then = null, closeLabel = 'Продолжить игру'){
-  initAudio();
-  adFor = id; adThen = then; adT = 0; adGiven = false; adKind = nextAdKind();
-  const len = adKind === 'bm' ? AD_LEN : BW_LEN;
-  $('adBrand').textContent = adKind === 'bm' ? 'BM' : 'bworld'; $('adBrand').style.background = adKind === 'bm' ? '' : '#7a3ad8';
-  $('adPlayer').hidden = false; $('adClose').hidden = true; $('adSkip').hidden = true;
-  $('adClose').textContent = id ? 'Забрать награду' : closeLabel;
-  adList = AD_SONGS.filter(s => !s.explicit || !bmNoExplicit()); adSong = (AD_LEN - AD_INTRO - AD_OUTRO)/adList.length; adNow = -1;
-  stopAdSongs();
-  const music = adJingle = adKind === 'bm' ? adMusic() : null;
-  if (adKind === 'bworld') bwStart();
-  let last = performance.now();
-  const step = now => {
-    if ($('adPlayer').hidden) return;
-    adT += Math.min(.1, (now - last)/1000); last = now;
-    if (adKind === 'bm'){ drawAd(adT); if (adT < len) adSongAudio(adT); }
-    else { drawBworldAd(adT); bwAudio(adT); }
-    $('adCount').textContent = adFor ? (adT < len ? `Награда через ${Math.ceil(len - adT)}` : 'Награда получена!')
-      : adT < AD_SKIP ? `Пропустить через ${Math.ceil(AD_SKIP - adT)}` : '';
-    if (!adFor && adT >= AD_SKIP && adT < len && $('adSkip').hidden) $('adSkip').hidden = false;
-    if (adT >= len && !adGiven){
-      adGiven = true; if (music) music.disconnect(); stopAdSongs();
-      if (adFor){ grantReward(adFor); sfx.win(); }
-      $('adSkip').hidden = true; $('adClose').hidden = false; $('adClose').focus();
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-// the ad: the BM card, then a music video with real songs from BM, a few seconds of each, played from the BM site
-const BM_SITE = 'https://vier4.github.io/BM/';
-const AD_SONGS = [
-  { name:'Последний рейс', by:'Полярный трамвай', src:BM_SITE + 'music/bands/polyarnyj-tramvaj/01-poslednij-rejs.mp3', from:30, bg:['#0f1f2e', '#3a8bd0'], beat:.51 },
-  { name:'Неоновые киты', by:'Ферма снов', src:BM_SITE + 'music/bands/ferma-snov/01-neonovye-kity.mp3', from:30, bg:['#1a0f3a', '#b05ad8'], beat:.71 },
-  { name:'Чай с чабрецом', by:'Лиловый октябрь', src:BM_SITE + 'music/bands/lilovyj-oktyabr/01-chaj-s-chabrecom.mp3', from:30, bg:['#2a1030', '#d86aa8'], beat:.65 },
-  { name:'Я вернулся в мой город, знакомый до слёз', by:'Песни на стихи · О. Мандельштам', src:BM_SITE + 'music/poems/02-ya-vernulsya-v-moj-gorod.mp3', from:15, bg:['#0f1a2a', '#5a7aa0'], beat:.6 },
-  { name:'WikiWarriors', by:'ИИ-вокал · рейв', src:'https://upload.wikimedia.org/wikipedia/commons/e/e4/WikiWarriors_%28AI-generated_music_with_Wikipedia_lyrics%29.mp3', from:30, bg:['#2a0f3a', '#3ad0ff'], beat:.46, explicit:true },
-];
-const AD_INTRO = 1.2, AD_OUTRO = 1.8;   // the BM card before the songs, «BM Музыка и подкасты» after them
-// BM and the game live on the same site, so a ban on «E» songs set in BM holds here too
-function bmNoExplicit(){ try { return JSON.parse(localStorage.getItem('bm-no-explicit') || 'false') === true; } catch (e) { return false; } }
-let adList = AD_SONGS, adSong = (AD_LEN - AD_INTRO - AD_OUTRO)/AD_SONGS.length, adAudio = new Map(), adNow = -1;
-function adTrack(s){
-  let a = adAudio.get(s);
-  if (!a){ a = new Audio(); a.preload = 'auto'; a.src = s.src; adAudio.set(s, a); }
-  return a;
-}
-function preloadAdSongs(){ for (const s of [...AD_SONGS, BW_TRACK]) if (!s.explicit || !bmNoExplicit()) adTrack(s); }
-function stopAdSongs(){ for (const a of adAudio.values()){ try { a.pause(); } catch (e) {} } adNow = -1; }
-// which song is on, and how loud: each one fades in and out at its edges
-function adSongAudio(t){
-  const k = t < AD_INTRO || t >= AD_LEN - AD_OUTRO ? -1 : Math.min(adList.length - 1, Math.floor((t - AD_INTRO)/adSong));
-  if (k !== adNow){
-    stopAdSongs(); adNow = k;
-    if (k >= 0 && !muted){ const a = adTrack(adList[k]); try { a.currentTime = adList[k].from; } catch (e) {} a.volume = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); }
-  }
-  if (k >= 0){ const st = t - AD_INTRO - k*adSong, a = adTrack(adList[k]); a.volume = muted ? 0 : clamp(Math.min(st/.35, (adSong - st)/.35), 0, 1)*.85; }
-}
-/* ---- реклама bworld: the maps, what you can do there, a jetpack flight; to WikiWarriors from BM ---- */
-const BW_LEN = 20;
-const BW_TRACK = { src:AD_SONGS[AD_SONGS.length - 1].src, from:25, explicit:true };
-const BW_MAPS = [['🏎️', 'Шашки', '#f7971e', '#e53935'], ['🏢', 'ЖК «Солнечный»', '#ffd194', '#70e1f5'], ['🌈', 'Радужный Обби', '#ff6a88', '#6ae3ff'],
-  ['🌋', 'Лавовый Обби', '#f12711', '#f5af19'], ['🚀', 'Космический Обби', '#0f0c29', '#6a5acd'], ['🗼', 'Башня Небес', '#a1c4fd', '#c2e9fb'],
-  ['🧩', 'Лабиринт', '#56ab2f', '#a8e063'], ['🧟', 'Зомби-Арена', '#41295a', '#2f0743'], ['🤖', 'Робо-Война', '#0f2027', '#2c5364'], ['🏴‍☠️', 'Пиратский абордаж', '#2193b0', '#6dd5ed']];
-const BW_DO = [['🏃', 'Обби', 'паркур по платформам'], ['🏎️', 'Гонки', 'объезжай трафик шашками'], ['🏠', 'Жизнь', 'свой ЖК с лифтом'], ['⚔️', 'Битвы', 'зомби, роботы, пираты']];
-// one after the other: BM, then bworld, then BM again…
-function nextAdKind(){
-  let k = 'bm';
-  try { k = localStorage.getItem('pobeg-ad-next') === 'bworld' ? 'bworld' : 'bm'; localStorage.setItem('pobeg-ad-next', k === 'bm' ? 'bworld' : 'bm'); } catch (e) {}
-  return k;
-}
-function bwStart(){
-  if (muted || bmNoExplicit()) return;   // WikiWarriors carries BM's «E»
-  const a = adTrack(BW_TRACK); try { a.currentTime = BW_TRACK.from; } catch (e) {} a.volume = 0;
-  const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
-}
-function bwAudio(t){ const a = adAudio.get(BW_TRACK); if (a) a.volume = muted ? 0 : clamp(Math.min(t/.6, (BW_LEN - t)/1), 0, 1)*.85; }
-function drawBworldAd(t){
-  const c = $('adCanvas').getContext('2d'), w = 640, h = 360;
-  const bg = (a, b) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w, h); };
-  const logo = (y, size) => { c.fillStyle = '#fff'; c.font = `bold ${size}px "Russo One", "Arial Black", sans-serif`; c.fillText('bworld', w/2, y); };
-  c.textAlign = 'center';
-  if (t < 2){   // the logo bounces in
-    bg('#3a1c71', '#2f80ed');
-    const k = Math.min(1, t/.5), y = 180 - Math.abs(Math.sin(k*Math.PI*1.5))*30*(1 - k);
-    c.globalAlpha = k; logo(y, 86);
-    c.fillStyle = '#ffe680'; c.font = 'bold 22px sans-serif'; c.fillText('20 карт в одном мире', w/2, 236); c.globalAlpha = 1;
-  } else if (t < 8){   // the maps roll by
-    bg('#1d2671', '#c33764');
-    c.fillStyle = '#fff'; c.font = 'bold 30px "Russo One", "Arial Black", sans-serif'; c.fillText('Карты', w/2, 52);
-    const off = 640 - (t - 2)*270;
-    BW_MAPS.forEach(([emoji, name, a, b], i) => {
-      const x = off + i*175; if (x < -170 || x > w) return;
-      const g = c.createLinearGradient(x, 80, x + 160, 280); g.addColorStop(0, a); g.addColorStop(1, b);
-      c.fillStyle = g; c.beginPath(); c.roundRect(x, 80, 160, 200, 18); c.fill();
-      c.font = '64px sans-serif'; c.fillText(emoji, x + 80, 180);
-      c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(x + 8, 226, 144, 42, 10); c.fill();
-      c.fillStyle = '#fff'; c.font = 'bold 14px sans-serif'; c.fillText(name, x + 80, 252);
-    });
-    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '16px sans-serif'; c.fillText('Обби, гонки, город, арены — и ещё много карт', w/2, 322);
-  } else if (t < 13){   // what you can do there
-    bg('#0f9b0f', '#1d976c');
-    c.fillStyle = '#fff'; c.font = 'bold 30px "Russo One", "Arial Black", sans-serif'; c.fillText('Что можно делать', w/2, 52);
-    BW_DO.forEach(([emoji, name, sub], i) => {
-      const k = clamp((t - 8 - i*.35)/.4, 0, 1); if (!k) return;
-      const x = 70 + (i % 2)*260, y = 78 + (i/2 | 0)*112;
-      c.globalAlpha = k; c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(x, y + (1 - k)*20, 240, 96, 16); c.fill();
-      c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '44px sans-serif'; c.fillText(emoji, x + 14, y + 64 + (1 - k)*20);
-      c.fillStyle = '#fff'; c.font = 'bold 24px sans-serif'; c.fillText(name, x + 76, y + 44 + (1 - k)*20);
-      c.font = '15px sans-serif'; c.fillText(sub, x + 76, y + 70 + (1 - k)*20); c.textAlign = 'center'; c.globalAlpha = 1;
-    });
-    if (t > 10){ c.fillStyle = '#fff'; c.font = 'bold 17px sans-serif'; c.fillText('🎩 Наряжай аватар · ⚡ улучшения за монеты · 🚀 джетпак', w/2, 330); }
-  } else if (t < 18){   // a jetpack flight over the floating platforms
-    const k = t - 13;
-    bg('#56ccf2', '#2f80ed');
-    c.fillStyle = 'rgba(255,255,255,.85)';
-    for (let i = 0; i < 5; i++){ const x = ((i*170 - k*60) % 800 + 800) % 800 - 80, y = 125 + (i*37) % 80; c.beginPath(); c.arc(x, y, 26, 0, 7); c.arc(x + 28, y - 10, 30, 0, 7); c.arc(x + 58, y, 24, 0, 7); c.fill(); }
-    const cols = ['#ff6a88', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'];
-    for (let i = 0; i < 9; i++){ const x = ((i*120 - k*190) % 1080 + 1080) % 1080 - 120, y = 240 + Math.sin(i*1.9)*50; c.fillStyle = cols[i % 5]; c.fillRect(x, y, 90, 18); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x, y + 18, 90, 8); }
-    // the player: a blocky avatar with a jetpack and its flame
-    const px = 260 + Math.sin(k*1.3)*40, py = 170 - Math.sin(k*1.7)*55;
-    for (let i = 0; i < 6; i++){ const fy = py + 46 + i*9 + Math.random()*6; c.fillStyle = `rgba(255,${160 - i*20},40,${.9 - i*.14})`; c.beginPath(); c.arc(px - 22 + (Math.random() - .5)*6, fy, 9 - i, 0, 7); c.fill(); }
-    c.fillStyle = '#8a8f96'; c.fillRect(px - 32, py - 2, 16, 44);
-    c.fillStyle = '#1e88e5'; c.fillRect(px - 16, py, 32, 36);
-    c.fillStyle = '#3949ab'; c.fillRect(px - 16, py + 36, 14, 22); c.fillRect(px + 2, py + 36, 14, 22);
-    c.fillStyle = '#f5c542'; c.fillRect(px - 14, py - 30, 28, 28);
-    c.fillStyle = '#222'; c.fillRect(px - 7, py - 20, 4, 5); c.fillRect(px + 4, py - 20, 4, 5); c.fillRect(px - 6, py - 10, 12, 3);
-    c.fillStyle = '#f5c542'; c.save(); c.translate(px + 16, py + 4); c.rotate(-1.2); c.fillRect(0, -5, 26, 10); c.restore();   // a hand up
-    c.shadowColor = 'rgba(0,30,80,.55)'; c.shadowBlur = 8;
-    c.fillStyle = '#fff'; c.font = 'bold 32px "Russo One", "Arial Black", sans-serif'; c.fillText('Полёт на джетпаке!', w/2, 52);
-    c.font = '16px sans-serif'; c.fillText('Купи ранец и держи прыжок в воздухе — и лети', w/2, 80);
-    c.shadowBlur = 0; c.shadowColor = 'transparent';
-  } else {   // the end card
-    bg('#3a1c71', '#2f80ed');
-    logo(170, 80);
-    const pulse = 1 + Math.sin(t*6)*.04;
-    c.save(); c.translate(w/2, 240); c.scale(pulse, pulse); c.fillStyle = '#ffd23a'; c.beginPath(); c.roundRect(-130, -24, 260, 48, 24); c.fill();
-    c.fillStyle = '#1a1510'; c.font = 'bold 20px sans-serif'; c.fillText('Играй бесплатно!', 0, 7); c.restore();
-  }
-  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(0, h - 4, w, 4); c.fillStyle = '#ffd23a'; c.fillRect(0, h - 4, w*Math.min(1, t/BW_LEN), 4);
-  c.textAlign = 'left';
-}
-// just the BM jingle under the card; the songs themselves are real recordings
-function adMusic(){
-  if (!ac || muted) return null;
-  const out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
-  const t0 = ac.currentTime + .05;
-  [523, 659, 784, 1046].forEach((f, i) => {
-    const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i*.12;
-    o.type = 'triangle'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
-    o.connect(g).connect(out); o.start(t); o.stop(t + .27);
-  });
-  return out;
-}
-function drawAd(t){
-  const c = $('adCanvas').getContext('2d'), w = 640, h = 360;
-  c.textAlign = 'center';
-  if (t >= AD_LEN - AD_OUTRO){   // the end card
-    c.fillStyle = '#0b1440'; c.fillRect(0, 0, w, h);
-    const k = Math.min(1, (t - (AD_LEN - AD_OUTRO))/.4);
-    c.globalAlpha = k; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w/2 - 60, 70, 120, 120, 26); c.fill();
-    c.fillStyle = '#1c3aa8'; c.font = 'bold 72px "Russo One", "Arial Black", sans-serif'; c.fillText('BM', w/2, 156);
-    c.fillStyle = '#fff'; c.font = 'bold 34px "Russo One", "Arial Black", sans-serif'; c.fillText('BM Музыка и подкасты', w/2, 252);
-    c.fillStyle = '#cfe0ff'; c.font = '18px sans-serif'; c.fillText('Группы BM, песни на стихи и подкасты', w/2, 286); c.globalAlpha = 1;
-  } else if (t < AD_INTRO){
-    c.fillStyle = '#0b1440'; c.fillRect(0, 0, w, h);
-    const k = Math.min(1, t/.4);
-    c.globalAlpha = k; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w/2 - 70, 90 - (1 - k)*20, 140, 140, 30); c.fill();
-    c.fillStyle = '#1c3aa8'; c.font = 'bold 84px "Russo One", "Arial Black", sans-serif'; c.fillText('BM', w/2, 192 - (1 - k)*20);
-    c.fillStyle = '#cfe0ff'; c.font = '20px sans-serif'; c.fillText('новые песни', w/2, 270); c.globalAlpha = 1;
-  } else {
-    const k = Math.min(adList.length - 1, Math.floor((t - AD_INTRO)/adSong)), song = adList[k], st = t - AD_INTRO - k*adSong;
-    const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, song.bg[0]); gr.addColorStop(1, song.bg[1]); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    // a spinning record
-    c.save(); c.translate(150, 170); c.rotate(t*3);
-    c.fillStyle = '#111'; c.beginPath(); c.arc(0, 0, 92, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; for (let r = 40; r < 90; r += 9){ c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
-    c.fillStyle = song.bg[1]; c.beginPath(); c.arc(0, 0, 30, 0, 7); c.fill();
-    c.fillStyle = '#fff'; c.font = 'bold 22px "Russo One", "Arial Black", sans-serif'; c.fillText('BM', 0, 8);
-    c.restore();
-    // the song
-    c.textAlign = 'left';
-    c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '16px sans-serif'; c.fillText(`Песня ${k + 1} из ${adList.length}`, 280, 96);
-    let fs = 34; c.font = `bold ${fs}px "Russo One", "Arial Black", sans-serif`;
-    while (fs > 16 && c.measureText(song.name).width > (song.explicit ? 300 : 340)){ fs -= 2; c.font = `bold ${fs}px "Russo One", "Arial Black", sans-serif`; }
-    c.fillStyle = '#fff'; c.fillText(song.name, 280, 140);
-    if (song.explicit){   // BM's «E»: rude words in the song
-      const x = 288 + c.measureText(song.name).width; c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.roundRect(x, 118, 24, 24, 4); c.fill();
-      c.fillStyle = '#111'; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.fillText('E', x + 12, 136); c.textAlign = 'left';
-    }
-    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '18px sans-serif'; c.fillText(song.by, 280, 170);
-    // an equaliser that jumps to the beat
-    const beatK = 1 - (st % song.beat)/song.beat;
-    for (let i = 0; i < 14; i++){
-      const v = .25 + .75*Math.abs(Math.sin(t*7 + i*1.7))*(.55 + .45*beatK), bh = v*80;
-      c.fillStyle = `rgba(255,255,255,${.55 + .4*v})`; c.fillRect(280 + i*22, 270 - bh, 14, bh);
-    }
-    // notes floating up
-    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '26px sans-serif';
-    for (let i = 0; i < 5; i++){ const y = 330 - ((t*60 + i*70) % 300); c.fillText(i % 2 ? '♪' : '♫', 40 + i*120 + Math.sin(t*2 + i)*12, y); }
-    c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = 'bold 16px sans-serif'; c.fillText('Слушай новые песни в BM', w/2, 318);
-  }
-  c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(0, h - 4, w, 4); c.fillStyle = '#ffd23a'; c.fillRect(0, h - 4, w*Math.min(1, t/AD_LEN), 4);
-  c.textAlign = 'left';
-}
-$('adsBtn').addEventListener('click', () => showAds('startScreen'));
-$('adsBack').addEventListener('click', () => { $('adsScreen').hidden = true; $(adsFrom).hidden = false; });
-$('rewardsList').addEventListener('click', e => { const b = e.target.closest('[data-ad]'); if (b) playAd(b.dataset.ad); });
-function endAd(){
-  $('adPlayer').hidden = true; stopAdSongs(); if (adJingle) adJingle.disconnect(); adJingle = null;
-  if (adFor){ renderRewards(); $('adsBack').focus(); }
-  const then = adThen; adThen = null; if (then) then();
-}
-$('adClose').addEventListener('click', endAd);
-$('adSkip').addEventListener('click', endAd);
-// «НАЧАТЬ ПОБЕГ» from the main menu: the run starts at once, and 10 seconds into it the ad plays with the game paused;
-// after that, and in every run, another one every 3 minutes of play (time in menus, pauses and the ad itself does not count)
-const AD_AFTER = 10, AD_EVERY = 180;
-let adDue = 0;
-function startWithAd(){ if (!$('adPlayer').hidden) return; startRun(); adDue = AD_AFTER; preloadAdSongs(); }
-function showRunAd(){
-  try { document.exitPointerLock?.(); } catch (e) {}
-  for (const k in keys) keys[k] = false;
-  runHeld = actHeld = false;
-  state = 'ad'; $('prompt').hidden = true;
-  playAd(null, () => { adDue = AD_EVERY; if (state === 'ad'){ state = 'play'; banner('Игра продолжается!', 'good', 1.6); try { canvas.focus({ preventScroll:true }); } catch (e) {} } });
-}
 function startBlackout(){
   state = 'blackout'; blackT = 3.4; elecPanel.open = 1;
   $('prompt').hidden = true; $('eye').classList.remove('on');
@@ -5333,18 +5094,7 @@ function syncLives(){
   el.innerHTML = '<span class="label">Попытки</span>' + Array.from({ length:n }, (_, i) => `<i class="${i >= n - catches ? 'lost' : ''}"></i>`).join('');
 }
 function winEnding(){ return chases === 0 && catches === 0 && !D_().blind ? 3 : usedFlush && usedSpag ? 4 : 2; }
-// every ending comes after an ad (BM or bworld, in turn): the game waits on it, then the ending screen opens
-let endPending = false;
 function endRun(id){
-  if (endPending) return;
-  endPending = true; stopWcMusic();
-  try { document.exitPointerLock?.(); } catch (err) {}
-  for (const k in keys) keys[k] = false;
-  runHeld = actHeld = false;
-  state = 'adEnd'; $('prompt').hidden = true;
-  playAd(null, () => { endPending = false; showEnding(id); }, 'К концовке');
-}
-function showEnding(id){
   const e = ENDINGS[id - 1], won = e.good;
   stopWcMusic();
   state = won ? 'won' : 'over';
@@ -7016,7 +6766,6 @@ function frame(){
   let d = 99;
   if (!spawnOpen){ updateDog(dt, T); updateLizard(dt, T); updateVac(dt, T); }
   if (state === 'play'){ if (!spawnOpen){ updatePlayer(dt); if (state === 'play') d = updateBron(dt); if (state === 'play') updateMakar(dt); if (state === 'play') updateWife(dt); if (state === 'play'){ updateRc(dt); updateDarts(dt); updateKid(dt); } } updateHud(d, dt);
-    if (state === 'play' && adDue > 0 && (adDue -= dt) <= 0) showRunAd();
     if (state === 'play' && ragTrap.set && !B.level && !B.climb && Math.abs(B.x - RAG.x) < .75 && Math.abs(B.z - RAG.z) < .42) startSlip();
     if (state === 'play' && gunTrap.set && B.seen && !B.level && !B.climb && B.z > 5.1 && B.z < 6.9) startCops(); }
   else if (state === 'menu'){ updateBron(dt); updateWife(dt); }
