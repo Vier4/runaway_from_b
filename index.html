@@ -410,7 +410,7 @@ h2.good{color:var(--safe)}
       <button class="go" id="goBtn" type="button">НАЧАТЬ ПОБЕГ</button>
       <button class="ghost" id="joyBtn" type="button" aria-pressed="true">Джойстик: вкл</button>
       <button class="ghost" id="timeBtn" type="button" aria-pressed="false">Время: день</button>
-      <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/22</span></button>
+      <button class="ghost" id="endingsBtn" type="button">Концовки <span class="count" id="endingsCount">0/23</span></button>
       <button class="ghost" id="adminBtn" type="button" hidden><svg class="ap-ico" aria-hidden="true"><use href="#adminLogo"/></svg>Админ-панель</button>
       <button class="ghost" id="rewardBtn" type="button">Награда за все концовки</button>
     </div>
@@ -428,7 +428,7 @@ h2.good{color:var(--safe)}
 
 <section class="screen" id="endingsScreen" hidden>
   <div class="card">
-    <div class="eyebrow">Открыто <span id="endingsOpened">0 из 22</span></div>
+    <div class="eyebrow">Открыто <span id="endingsOpened">0 из 23</span></div>
     <h2>Концовки</h2>
     <ol class="endings" id="endingsList"></ol>
     <div class="admin-gate" id="adminGate"></div>
@@ -625,6 +625,7 @@ const INV_DEFS = {
   rcremote:{ name:'Пульт от машинки',    short:'Пульт',    icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="12" width="22" height="14" rx="4" fill="#2a2a2e" stroke="#8a8f96" stroke-width="1.3"/><circle cx="11" cy="19" r="3" fill="#555a60"/><circle cx="21" cy="19" r="3" fill="#555a60"/><path d="M23 12V3" stroke="#8a8f96" stroke-width="1.4"/><circle cx="23" cy="3" r="1.6" fill="#ff2d4f"/></svg>' },
   phone: { name:'Bphone 16e Бронислава',  short:'Bphone',   icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3.5" fill="#111114" stroke="#8a8f96" stroke-width="1.3"/><circle cx="13.5" cy="7.5" r="2" fill="#2a2a2e" stroke="#8a8f96" stroke-width=".8"/><circle cx="17" cy="6.6" r="1" fill="#fff4cc"/><circle cx="17" cy="8.7" r=".5" fill="#666"/><path transform="translate(9.5 9.5) scale(.54)" d="M12 7.5C10.5 6.5 8 6.6 6.8 8.3C5.2 10.6 5.8 14.6 7.6 17.3C8.6 18.8 9.8 20 11.2 19.6C11.7 19.4 12.3 19.4 12.8 19.6C14.2 20 15.4 18.8 16.4 17.3C17.2 16.1 17.7 14.9 17.9 13.9C16.4 13.3 15.5 11.9 15.6 10.3C15.7 9.1 16.3 8.2 17.1 7.7C16 6.5 13.8 6.5 12 7.5ZM12.2 6.6C12.2 4.8 13.4 3.4 15.1 3.2C15.1 5 13.9 6.4 12.2 6.6Z" fill="#e8e8ec"/></svg>' },
   crowbar:{ name:'Лом',                 short:'Лом',      icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 27L24 6" stroke="#c81e16" stroke-width="3.4" stroke-linecap="round"/><path d="M24 6c3-2 6 0 4 3" fill="none" stroke="#c81e16" stroke-width="3" stroke-linecap="round"/><path d="M7 27l-3 1" stroke="#c81e16" stroke-width="3" stroke-linecap="round"/></svg>' },
+  cutters:{ name:'Кусачки',             short:'Кусачки',  icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 15C9 18 8 23 9 29M18 15c5 3 6 8 5 14" fill="none" stroke="#e03a2a" stroke-width="3.6" stroke-linecap="round"/><path d="M16 17l-6-6c-1-4 1-8 5-9v8h2V2c4 1 6 5 5 9z" fill="#b8bec6" stroke="#5a6068" stroke-width="1.2" stroke-linejoin="round"/></svg>' },
   money: { name:'Сто рублей',          short:'100 ₽',    icon:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="9" width="27" height="14" rx="2" fill="#c7b37c" stroke="#6a5a2a" stroke-width="1.4"/><circle cx="9" cy="16" r="3.4" fill="none" stroke="#6a5a2a" stroke-width="1.2"/><text x="21" y="19.5" font-size="9" text-anchor="middle" fill="#3a3010" font-family="sans-serif" font-weight="700">100</text></svg>' },
 };
 const ENDINGS = [
@@ -650,6 +651,7 @@ const ENDINGS = [
   { id:20, name:'Жена тебя поймала', good:false, hint:'Попадись на глаза жене Бронислава, когда у тебя кончатся попытки.', how:'Жена Бронислава поймала тебя, и попытки кончились.', text:'Она завернула тебя в розовый плед, усадила на свою мягкую кровать и заставила смотреть «Брониславика» на iTUBE. Все триста выпусков подряд.', quote:'Сиди тихо и ставь лайки. Брониславик старался!' },
   { id:21, name:'Купил Bphone Duo', good:true, hint:'Зайди в компьютер Бронислава и на вкладке «Покупка телефона» купи Bphone Duo на все его деньги.', how:'Ты купил Bphone Duo на все деньги Бронислава.', text:'Курьер позвонил в дверь, и Бронислав побежал открывать, не зная, плакать ему или радоваться. Пока он распаковывал коробку на камеру, ты тихо выскользнул за дверь.', quote:'Мой Bphone Duo?! Это же были все мои деньги, пацаны! …Ладно, распаковка будет топ.' },
   { id:22, name:'Продал телефон Бронислава', good:true, hint:'Найди Bphone 16e Бронислава и выставь его на продажу на «Обито» в его компьютере.', how:'Ты продал Bphone 16e Бронислава на «Обито».', text:'Покупатель приехал через десять минут. Бронислав открыл ему дверь и долго не мог понять, что происходит, а ты ушёл вместе с покупателем.', quote:'Где мой Bphone 16e?! Там же все мои видосы! Он не продаётся!' },
+  { id:23, name:'Посмотрел на дела Бронислава', good:true, hint:'Найди на участке кусачки, дождись, пока Бронислав пойдёт какать, и вскрой дверь туалета.', how:'Ты вскрыл кусачками дверь туалета, пока Бронислав какал.', text:'Бронислав так засмущался, что сам выпустил тебя из дома, лишь бы ты никому не рассказал.', quote:'Пацаны, этот ролик мы выкладывать не будем.' },
 ];
 const maxCatches = () => DIFF[difficulty].lives;
 const FLUSH_REACT = ['Э! Кто там воду смывает?!','Слышь! Кто в моём туалете?!','Не понял… Кто смыл?'];
@@ -3436,6 +3438,16 @@ function buildPistol(g){
   rbox(g, 0, -.04, -.03, .027, .11, .04, M(0x2a2622, { rough:.7 }), .006).rotation.x = -.25;
 }
 pickup('gun', -3.1, .05, 8.0, g => { buildPistol(g); g.rotation.set(0, .7, Math.PI/2); });
+// кусачки: on the grass somewhere on the plot, at one of the crowbar's spots (never the same one)
+pickup('cutters', -7.6, .03, 12.0, g => {
+  const steel = M(0xb8bec6, { rough:.25, metal:.9, env:1.2 }), red = M(0xe03a2a, { rough:.5 });
+  cyl(g, 0, .004, 0, .022, .022, .022, steel, 16);
+  for (const s of [-1, 1]){
+    rbox(g, s*.02, .004, .05, .026, .016, .09, steel, .006).rotation.y = -s*.2;
+    rbox(g, s*.035, .004, -.1, .024, .022, .19, red, .009).rotation.y = -s*.22;
+  }
+  g.scale.setScalar(1.5);
+});
 // машинка на пульте: an orange RC car on the floor of Bronislav's bedroom; its remote lies somewhere downstairs
 function buildRcCar(g){
   const body = M(0xff6a00, { rough:.3, env:1 }), black = M(0x18181a, { rough:.6 });
@@ -3614,6 +3626,7 @@ const CROW_SPOTS = [
   { x:24.0, z:8.1, where:'у бассейна' }, { x:27.0, z:9.9, where:'у батута' }, { x:1.8, z:14.5, where:'у теплицы' },
   { x:-11.6, z:.8, where:'у машины' }, { x:10.0, z:15.0, where:'у забора за домом' },
 ];
+let cutSpot = null;
 let crowSpot = CROW_SPOTS[0], hasCrowbar = false;
 const crowObj = new THREE.Group();
 {
@@ -3731,7 +3744,7 @@ function drawPcVideo(t){
   c.fillStyle = '#555'; c.fillRect(70, h - 19, w - 150, 5); c.fillStyle = '#ff2d4f'; c.fillRect(70, h - 19, (w - 150)*Math.min(1, t/8), 5);
   c.fillStyle = '#fff'; c.font = '13px sans-serif'; c.fillText(`0:0${Math.min(8, t | 0)} / 0:08`, w - 72, h - 12); c.fillText('▶', 26, h - 11);
 }
-function placeCrowbar(){ crowSpot = pick(CROW_SPOTS); crowObj.position.set(crowSpot.x, .03, crowSpot.z); crowObj.rotation.y = Math.random()*Math.PI*2; crowObj.visible = true; }
+function placeCrowbar(){ crowSpot = pick(CROW_SPOTS.filter(c => c !== cutSpot)); crowObj.position.set(crowSpot.x, .03, crowSpot.z); crowObj.rotation.y = Math.random()*Math.PI*2; crowObj.visible = true; }
 // электрощиток in the сени: grey steel box, counter and a row of breakers inside
 const ELEC_PANEL = { x:.1, z:9.95, front:{ x:.6, z:9.95 } };   // в сенях, справа от входной двери
 const elecPanel = { pivot:null, open:0, main:null };
@@ -3959,6 +3972,22 @@ const bron = (() => {
   const gun = grp(armR, 0, -.88, .06); buildPistol(gun); gun.rotation.x = Math.PI/2; gun.visible = false;   // the barrel carries on along the arm
   const gunFlash = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:C(0xffc040), transparent:true, opacity:1, blending:THREE.AdditiveBlending, depthWrite:false }));
   gunFlash.scale.set(1.3, 1.3, 1); gunFlash.position.set(0, .03, .18); gunFlash.visible = false; gun.add(gunFlash);
+  // caught on the toilet: bare legs, jeans and трусы round his ankles. The hoodie reaches his knees, there is nothing modelled
+  // under it, and a solid grey mosaic blots the place out, drawn over everything else
+  const bare = new THREE.Group(); bare.visible = false; g.add(bare);
+  rbox(bare, 0, .97, .2, .84, .3, .66, hoodieM, .1, 3);
+  for (const s of [-1, 1]){
+    sph(bare, s*.2, .87, .5, .115, skinM, 1, 1, 1, 14);
+    cyl(bare, s*.2, .69, .51, .105, .08, .38, skinM, 14);
+    rbox(bare, s*.2, .5, .58, .2, .1, .34, M(0xf4f4f2, { rough:.55 }), .045, 3);
+    for (const [y, r] of [[.5, .135], [.555, .12]]){ const fold = new THREE.Mesh(new THREE.TorusGeometry(r, .045, 8, 20), jeansM); fold.rotation.x = Math.PI/2; fold.position.set(s*.2, y, .52); bare.add(fold); }
+  }
+  rbox(bare, 0, .52, .52, .24, .09, .18, jeansM, .04, 3);
+  const down = grp(bare, 0, .6, .7); buildBriefs(down); down.rotation.x = .5; down.scale.setScalar(.95);
+  const mosaic = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest:false, depthWrite:false, transparent:true, toneMapped:false, map:canvasTex(512, 192, (c, w, h) => {
+    for (let x = 0; x < w; x += 32) for (let y = 0; y < h; y += 32){ const v = 95 + Math.random()*90 | 0; c.fillStyle = `rgb(${v},${v},${v + 8})`; c.fillRect(x, y, 32, 32); }
+  }) }));
+  mosaic.scale.set(1.1, .5, 1); mosaic.position.set(0, 1.01, .5); mosaic.renderOrder = 50; bare.add(mosaic);
   // spaghetti bundle
   const spag = new THREE.Group(); spag.position.set(0, 1.3, .62);
   const halves = [];
@@ -3975,7 +4004,7 @@ const bron = (() => {
   g.scale.setScalar(BS);
   g.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
   scene.add(g);
-  return { group:g, legL, legR, armL, armR, stick, gun, gunFlash, phone, spag, halves, recTag, mark, markBang, eyeMat };
+  return { group:g, legL, legR, armL, armR, stick, gun, gunFlash, phone, bare, mosaic, spag, halves, recTag, mark, markBang, eyeMat };
 })();
 
 /* ================= Макар, Bronislav's younger brother, lives in the подвал ================= */
@@ -4632,7 +4661,7 @@ function moodNow(){
   return 'calm';
 }
 function speak(text, mood = 'calm', priority = 1, fixedVol, who = B){
-  if (!VOICE.ok || muted || (state !== 'play' && state !== 'caught' && state !== 'mcaught' && state !== 'wcaught' && state !== 'waterOff' && state !== 'radiation' && state !== 'won' && state !== 'alarm' && state !== 'blackout' && state !== 'driving' && state !== 'slip' && state !== 'cops') || text.startsWith('*')) return;
+  if (!VOICE.ok || muted || (state !== 'play' && state !== 'caught' && state !== 'mcaught' && state !== 'wcaught' && state !== 'waterOff' && state !== 'radiation' && state !== 'won' && state !== 'alarm' && state !== 'blackout' && state !== 'driving' && state !== 'slip' && state !== 'cops' && state !== 'peek') || text.startsWith('*')) return;
   const d = Math.hypot(who.x - camera.position.x, who.z - camera.position.z);
   const los = (who === B || who === WF || who === KID ? who.level : 0) === P.level && clearSight(who.x, who.z, camera.position.x, camera.position.z, false, P.level);
   const v = fixedVol ?? Math.max(0, 1 - d/20)*(los ? 1 : .55);
@@ -4732,6 +4761,7 @@ function resetWorld(){
   Object.assign(B, { announce:null, x:15, z:1.28, a:Math.PI, state:'task', task:'computer', taskT:rand(12, 16), pose:'type', sitting:true,
     meter:0, lastSeenT:-9, lostT:0, searchT:0, hideSeen:null, speakT:2.5, field:null, fieldCell:-1, seen:false, grabT:0, level:0, climb:null, climbY:0 });
   for (const it of PICKUPS){ it.taken = false; it.g.visible = true; }
+  { cutSpot = pick(CROW_SPOTS.filter(c => c !== crowSpot)); const it = PICKUPS.find(p => p.id === 'cutters'); it.x = cutSpot.x; it.z = cutSpot.z; it.g.position.set(it.x, it.y, it.z); }
   briefsOnDetector.visible = false;
   clearSpawns(true); closeSpawn();
   dog.alert = 0; dog.cd = 0; dog.barking = 0;
@@ -4744,7 +4774,7 @@ function resetWorld(){
   for (const d of flying) scene.remove(d.g); flying.length = 0;
   for (const b of spagBits) house.remove(b); spagBits.length = 0; if (spagPack) spagPack.rotation.z = .15;
   flushCd = spagCd = 0; B.noise = null; stopWcMusic();
-  ragTrap.set = false; ragTrap.g.visible = false; B.fall = null; bron.group.visible = true; slipStars.visible = false;
+  ragTrap.set = false; ragTrap.g.visible = false; B.fall = null; bron.group.visible = true; slipStars.visible = false; B.bare = false;
   amb.group.visible = false; amb.group.position.z = AMB.far; crew.group.visible = false; $('slipVideo').hidden = true;
   for (const d of [...amb.doors, ...copVan.doors]) d.pivot.rotation.y = 0;
   gunTrap.set = false; gunTrap.g.visible = false; bron.gun.visible = false; bron.gunFlash.visible = false;
@@ -4926,6 +4956,30 @@ function updateCops(dt){
   if (t >= S.d) copVan.group.position.z -= Math.min(16, (t - S.d)*9)*dt;
   if (at(S.end - .9)){ $('fadeTitle').textContent = 'Бронислава забрала полиция!'; $('fadeText').textContent = 'Пока все смотрели на мигалки, ты спокойно выходишь на улицу.'; $('fade').classList.add('on'); }
   if (t >= S.end){ $('slipVideo').hidden = true; endRun(18); }
+}
+// ending 23: the cutters open the toilet door while he is busy
+const PEEK = { open:1.9, go:2.6, a:3.4, b:6.4, c:8.2, d:11.0, end:14.6 };
+let peekT = 0;
+function startPeek(){
+  beginFilm('peek', 11.5, 6.3, 'у туалета'); peekT = 0;
+  toiletDoor.col.active = true;   // beginFilm stands him up, which unlocks the door
+  Object.assign(B, { level:0, climb:null, sitting:true, x:11.5, z:11.33, a:Math.PI, state:'task', task:'toilet', pose:'toilet', noise:null, fall:null, bare:true });
+}
+function peekSay(who, text, mood){ $('slipCaption').textContent = who + ': ' + text; speak(text, mood, 3, .85, who === 'Ты' ? MK : B); }
+function updatePeek(dt){
+  const prev = peekT, t = (peekT += dt), at = x => prev < x && t >= x, S = PEEK;
+  if (at(.4) || at(.9) || at(1.4)){ tone(1900, .05, .25, 'square', 900); noise(.06, .4, 3200, 'highpass'); $('slipCaption').textContent = 'Чик-чик!'; }
+  if (at(S.open)){ toiletDoor.col.active = false; sfx.creak(); $('slipCaption').textContent = ''; }
+  if (at(S.go)){ P.z = 8.2; filmPlace('туалет Бронислава'); sfx.toot(.8); }
+  if (at(S.a)) peekSay('Бронислав', 'О, что ж я такое съел?', 'lazy');
+  if (at(S.b)) peekSay('Ты', 'Хи-хи!', 'hype');
+  if (at(S.c)){ sfx.sting(); peekSay('Бронислав', 'Ты чё, охренел?!', 'angry'); }
+  if (at(S.d)) peekSay('Бронислав', 'Ладно, ладно, смотри уже.', 'lazy');
+  // arms: on his knees, thrown up when he sees you, then he gives up
+  const armL = t < S.c ? -.6 : t < S.d ? -2.6 + Math.sin(t*16)*.25 : -.9, armR = t < S.c ? -.6 : t < S.d ? -2.6 - Math.sin(t*16)*.25 : -.9;
+  B.fall = { tilt:0, y:-.5, legs:-Math.PI/2, armL, armR };
+  if (at(S.end - .9)){ $('fadeTitle').textContent = 'Ты всё видел!'; $('fadeText').textContent = 'Бронислав просит никому не рассказывать и открывает тебе дверь.'; $('fade').classList.add('on'); }
+  if (t >= S.end){ $('slipVideo').hidden = true; endRun(23); }
 }
 /* ---- бластер (the reward for opening every ending): foam darts; a hit leaves Bronislav dazed for 3 seconds, his wife lets you go ---- */
 const BLASTER = { darts:6, cd:.45, speed:18, range:14 };
@@ -5269,6 +5323,8 @@ function findAction(){
   if (P.x > 10.1 && P.x < 12.9 && P.z > 7.1 && P.z < 11.9 && Math.hypot(SMART_WC.x - P.x, SMART_WC.z - P.z) < 1.4 && facing(SMART_WC.x, SMART_WC.z) > .93)
     return !powerOn ? { type:'wait', text:'Умный унитаз без света не работает' }
          : wcMusic.on ? { type:'wcMusicOff', text:'<kbd>E</kbd>выключить музыку' } : { type:'wcMusic', text:'<kbd>E</kbd>включить музыку на умном унитазе' };
+  if (toiletDoor.col.active && P.z < 7 && Math.hypot(11.5 - P.x, 6.9 - P.z) < 1.3 && facing(11.5, 7.3) > .5)
+    return inv.includes('cutters') ? { type:'peek', text:'<kbd>E</kbd>вскрыть дверь туалета кусачками' } : { type:'wait', text:'Бронислав заперся и какает. Нужны кусачки' };
   if (!toiletDoor.col.active && Math.hypot(11.5 - P.x, 11.45 - P.z) < 1.05 && facing(11.5, 11.6) > .3)
     return flushCd > 0 ? { type:'wait', text:'Бачок набирается…' } : { type:'flush', text:'<kbd>E</kbd>смыть унитаз' };
   if (Math.hypot(5.0 - P.x, 11.45 - P.z) < 1.3 && facing(5.0, 11.45) > .35)
@@ -5305,6 +5361,7 @@ function doAction(){
     if (it.id === 'rccar') banner(inv.includes('rcremote') ? 'Машинка! Пульт уже у тебя: нажми E, чтобы её запустить' : 'Машинка Бронислава! Теперь найди пульт от неё', 'good', 3.4);
     else if (it.id === 'rcremote') banner(inv.includes('rccar') ? 'Пульт! Нажми E, чтобы запустить машинку' : 'Пульт от машинки! Сама машинка в спальне Бронислава', 'good', 3.4);
     else if (it.id === 'phone') banner('Bphone 16e Бронислава! Его можно продать на «Обито» в его компьютере', 'good', 3.6);
+    else if (it.id === 'cutters') banner('Кусачки! Дождись, пока Бронислав запрётся в туалете', 'good', 3.4);
     else if (it.id === 'gun') banner('Пистолет! Положи его под дверь студии Бронислава', 'good', 3.4);
     else if (it.id === 'rag') banner('Сухая тряпка. Намочи её в ванне', 'good', 3);
     else if (it.id === 'briefs') banner('Трусы Бронислава! Встань под датчик дыма и посмотри вверх', 'good', 3.4);
@@ -5395,6 +5452,7 @@ function doAction(){
     banner('Тряпка мокрая! Положи её у двери в студию Бронислава', 'good', 3.4);
     return;
   }
+  if (action.type === 'peek'){ startPeek(); return; }
   if (action.type === 'placeRag'){
     inv.splice(inv.indexOf('ragwet'), 1); ragTrap.set = true; ragTrap.g.visible = true; noise(.2, .3, 900);
     banner('Мокрая тряпка у двери. Отойди и жди Бронислава!', 'good', 3.4);
@@ -6542,6 +6600,8 @@ function syncBron(dt, t){
   bron.armL.rotation.x = armL; bron.armR.rotation.x = armR;
   bron.armL.rotation.z = pose === 'phone' ? .6 : 0; bron.armR.rotation.z = -bron.armL.rotation.z;   // the hands come together on the phone
   g.position.y = floorY + y;
+  bron.bare.visible = !!B.bare; bron.mosaic.visible = state !== 'peek' || peekT >= PEEK.open;   // it would show through the shut door
+  bron.legL.visible = bron.legR.visible = !B.bare;
   g.rotation.x = B.fall ? B.fall.tilt : 0;
   if (B.fall){ g.position.y = B.fall.y; bron.legL.rotation.x = bron.legR.rotation.x = B.fall.legs; bron.armL.rotation.x = B.fall.armL; bron.armR.rotation.x = B.fall.armR; }
 }
@@ -6619,6 +6679,11 @@ function syncWorld(dt, t){
 
 let menuYaw = 0;
 function updateCamera(dt, t){
+  if (state === 'peek'){
+    if (peekT < PEEK.go){ camera.position.set(11.5, 1.5, 5.25); camera.lookAt(11.5, 1.2, 7); }
+    else { const k = Math.min(1, (peekT - PEEK.go)/1.2); camera.position.set(11.5, 1.45, 7.7 + k*1.0); camera.lookAt(11.5, .8, 11.4); }
+    return;
+  }
   if (state === 'cops'){
     if (copT < COP.a){ camera.position.set(10.6, 1.35, 6.1); camera.lookAt(14.65, 1.25, 5.7); }
     else if (copT < COP.b){ camera.position.set(-21.4, 1.6, -1.5); camera.lookAt(AMB.x, 1.2, Math.min(copVan.group.position.z, 16)); }
@@ -6788,6 +6853,7 @@ function frame(){
   }
   else if (state === 'slip') updateSlip(dt);
   else if (state === 'cops') updateCops(dt);
+  else if (state === 'peek') updatePeek(dt);
   else if (state === 'pcVideo'){
     videoT += dt; drawPcVideo(videoT);
     videoSlurpT -= dt; if (videoSlurpT <= 0){ tone(rand(110, 150), .1, .14, 'square'); noise(.05, .2, 4000, 'highpass'); videoSlurpT = 60/150; }   // a cheesy beat
@@ -6887,7 +6953,7 @@ function bakeStatic(){
     secret.pivot, secret.boards, secret.fallen, fun.swing, bbw.group, moto.group, ...PICKUPS.map(p => p.g), ...wardrobes.flatMap(w => [w.group, ...w.doors.map(d => d.pivot)]),
     bron.group, bron.legL, bron.legR, bron.armL, bron.armR, makar.group, makar.legL, makar.legR, makar.armL, makar.armR,
     wife.group, wife.legL, wife.legR, wife.armL, wife.armR, kid.group, kid.legL, kid.legR, kid.armL, kid.armR, liz.g, liz.jar, dog.g].filter(Boolean);
-  const own = new Set([...live, ...parts, wife.belt, bron.stick, bron.gun, bron.phone, bron.spag, ...bron.halves, makar.pad, ...liz.jarBugs, ...liz.terrBugs,
+  const own = new Set([...live, ...parts, wife.belt, bron.stick, bron.gun, bron.phone, bron.bare, bron.spag, ...bron.halves, makar.pad, ...liz.jarBugs, ...liz.terrBugs,
     liz.yawG, liz.body, liz.head, liz.lickTxt, dog.head, dog.jaw, dog.tail, dog.woof].filter(Boolean));
   const keep = new Set([bron.eyeMat, makar.eyeMat]);
   for (const root of parts){
